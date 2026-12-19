@@ -23,7 +23,16 @@ for (const colorScheme of ['light', 'dark']) {
     const suppliers = await (await page.request.get('/api/v1/suppliers?size=1')).json()
     const warehouses = await (await page.request.get('/api/v1/warehouses')).json()
     const imports = await (await page.request.get('/api/v1/imports')).json()
+    // The demo's first forecast runs in the background; wait for it.
+    let runs = []
+    for (let i = 0; i < 60 && runs[0]?.status !== 'DONE'; i++) {
+      runs = await (await page.request.get('/api/v1/forecasts')).json()
+      if (runs[0]?.status !== 'DONE') await page.waitForTimeout(1000)
+    }
+    const series = await (await page.request.get(`/api/v1/forecasts/${runs[0].id}/series?q=FRZ-001`)).json()
     const details = [
+      `/forecasts/${runs[0].id}`,
+      `/forecasts/series/${series.items[0].id}`,
       `/imports/${imports[0].id}`,
       `/products/${products.items[0].id}`,
       `/suppliers/${suppliers.items[0].id}`,

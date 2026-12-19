@@ -52,7 +52,7 @@ public class DemoSales {
 				WITH pattern (sku, base, season) AS (VALUES %s),
 				weeks AS (
 				    SELECT g, (date_trunc('week', current_date)::date - (g + 1) * 7) AS week_start
-				    FROM generate_series(0, 103) AS g
+				    FROM generate_series(0, 129) AS g
 				),
 				raw AS (
 				    SELECT p.id AS product_id, w.id AS warehouse_id, w.code, k.week_start, k.g,
@@ -64,7 +64,7 @@ public class DemoSales {
 				                 WHEN 'XMAS' THEN CASE WHEN extract(week FROM k.week_start) >= 45 THEN 1 ELSE 0 END
 				                 WHEN 'SPARSE' THEN CASE WHEN abs(hashtext(p.sku || w.code || k.g || 's')) %% 100 < 35 THEN 1 ELSE 0 END
 				                 ELSE 1 END
-				           * (1 + 0.04 * (103 - k.g) / 52.0)
+				           * (1 + 0.04 * (129 - k.g) / 52.0)
 				           * (0.8 + 0.4 * (abs(hashtext(p.sku || w.code || k.g)) %% 1000) / 1000.0) AS expected,
 				           abs(hashtext(p.sku || w.code || k.g || 'r')) %% 25 = 0 AS some_returned
 				    FROM pattern pa

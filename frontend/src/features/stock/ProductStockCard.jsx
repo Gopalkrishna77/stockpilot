@@ -48,8 +48,11 @@ export function ProductStockCard({ productId, currency }) {
                   <th scope="col" className="px-3 py-2 text-right font-medium">
                     In transit
                   </th>
-                  <th scope="col" className="px-5 py-2 text-right font-medium">
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
                     Average cost
+                  </th>
+                  <th scope="col" className="px-5 py-2 font-medium">
+                    <span className="sr-only">Forecast</span>
                   </th>
                 </tr>
               </thead>
@@ -69,7 +72,10 @@ export function ProductStockCard({ productId, currency }) {
                     <td className="px-3 py-2.5 text-right tabular-nums">
                       {Number(w.inTransit) === 0 ? '—' : formatQuantity(w.inTransit)}
                     </td>
-                    <td className="px-5 py-2.5 text-right tabular-nums">{formatMoney(w.averageCost, currency)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{formatMoney(w.averageCost, currency)}</td>
+                    <td className="px-5 py-2.5 text-right">
+                      <ForecastLink productId={productId} warehouse={w} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -94,5 +100,23 @@ export function ProductStockCard({ productId, currency }) {
         </>
       )}
     </Card>
+  )
+}
+
+/** A link to the latest forecast for this product in one warehouse, when there is one. */
+function ForecastLink({ productId, warehouse }) {
+  const latest = useQuery({
+    queryKey: ['forecast-latest', productId, warehouse.warehouseId],
+    queryFn: () => api(`/api/v1/forecasts/latest?product=${productId}&warehouse=${warehouse.warehouseId}`),
+  })
+  if (!latest.data?.seriesId) return null
+  return (
+    <Link
+      to={`/forecasts/series/${latest.data.seriesId}`}
+      className="text-sm font-medium whitespace-nowrap text-brand underline"
+      aria-label={`Forecast for ${warehouse.code}`}
+    >
+      Forecast
+    </Link>
   )
 }

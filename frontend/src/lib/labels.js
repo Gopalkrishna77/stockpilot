@@ -109,6 +109,8 @@ export function describeAuditEvent({ action, details = {} }) {
       return `imported ${details.rows} rows from ${details.file}${details.skipped ? ` (skipped ${details.skipped})` : ''}`
     case 'import.undone':
       return `undid the import of ${details.file}`
+    case 'forecast.started':
+      return `started a forecast (${details.method === 'AUTO' ? 'auto' : details.method?.toLowerCase().replaceAll('_', ' ')}, ${details.horizonWeeks} weeks ahead)`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':

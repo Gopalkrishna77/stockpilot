@@ -63,6 +63,8 @@ class DemoTest extends IntegrationTest {
 		getAs(visitor, "/api/v1/imports").andExpect(jsonPath("$[0].fileName").value("greenleaf-sales-history.csv"))
 			.andExpect(jsonPath("$[0].status").value("COMMITTED"))
 			.andExpect(jsonPath("$[0].rowCount").value(org.hamcrest.Matchers.greaterThan(10000)));
+		getAs(visitor, "/api/v1/forecasts").andExpect(jsonPath("$[0].status").value("DONE"))
+			.andExpect(jsonPath("$[0].methods[*].method").value(org.hamcrest.Matchers.hasItem("HOLT_WINTERS")));
 		getAs(visitor, "/api/v1/sales?size=1").andExpect(jsonPath("$.totalItems").value(org.hamcrest.Matchers.greaterThan(10000)));
 		getAs(visitor, "/api/v1/inventory/balances?outOfStock=true").andExpect(jsonPath("$.totalItems").value(7));
 		// Every product has exactly one preferred supplier.

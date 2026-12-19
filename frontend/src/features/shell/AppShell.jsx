@@ -10,6 +10,7 @@ import {
   Package,
   ScrollText,
   Sparkles,
+  TrendingUp,
   Truck,
   Upload,
   Users,
@@ -50,10 +51,11 @@ export function RequireAuth() {
 function navigationFor(me) {
   return [
     {
-      // Forecasts, reordering and purchase orders join this list as they are built.
+      // Reordering and purchase orders join this list as they are built.
       items: [
         { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
         { to: '/stock', label: 'Stock', icon: Boxes },
+        { to: '/forecasts', label: 'Forecasts', icon: TrendingUp },
         { to: '/sales', label: 'Sales history', icon: LineChart },
         { to: '/imports', label: 'Imports', icon: Upload },
         { to: '/products', label: 'Products', icon: Package },

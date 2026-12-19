@@ -2,7 +2,7 @@
 
 Inventory, demand forecasting and reordering for wholesalers, distributors and retailers. It keeps a traceable stock ledger, imports sales history, forecasts weekly demand and recommends what to order, showing its arithmetic.
 
-**Status: milestone 4 of 9.** Sign-in, teams and roles, the audit log, the demo sandbox, products, suppliers, warehouses, a full stock ledger, and CSV imports (products, opening stock and sales history, checked row by row and undoable) work. Forecasting and purchasing come next. See [the plan](docs/PLAN.md).
+**Status: milestone 5 of 9.** Sign-in, teams and roles, the audit log, the demo sandbox, products, suppliers, warehouses, a full stock ledger, CSV imports and sales history, and demand forecasting (four methods, tested on weeks they never saw, with an automatic choice) work. Replenishment and purchasing come next. See [the plan](docs/PLAN.md).
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, React 19 (JavaScript), Vite, Tailwind CSS
 
@@ -62,5 +62,6 @@ npm run e2e
 - [Requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Plan and progress](docs/PLAN.md)
+- [How forecasts are made](docs/FORECASTING.md)
 
 All demo data is fictional. The foundation (sign-in, teams, audit log, demo sandboxes, CI) is adapted from [InvoiceGuard](https://github.com/Gopalkrishna77/invoiceguard).

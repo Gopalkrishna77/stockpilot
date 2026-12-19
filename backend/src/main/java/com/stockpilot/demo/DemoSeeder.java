@@ -15,6 +15,7 @@ import com.stockpilot.identity.CurrentMember;
 import com.stockpilot.identity.DemoAccounts;
 import com.stockpilot.identity.OrganizationProfile;
 import com.stockpilot.identity.Role;
+import com.stockpilot.forecasting.ForecastService;
 import com.stockpilot.importing.DemoSales;
 import com.stockpilot.inventory.DemoInventory;
 import com.stockpilot.warehouse.DemoWarehouses;
@@ -138,9 +139,11 @@ class DemoSeeder {
 	private final DemoWarehouses warehouses;
 	private final DemoInventory inventory;
 	private final DemoSales sales;
+	private final ForecastService forecasts;
 
 	DemoSeeder(DemoAccounts accounts, DemoCatalog catalog, DemoWarehouses warehouses, DemoInventory inventory,
-			DemoSales sales) {
+			DemoSales sales, ForecastService forecasts) {
+		this.forecasts = forecasts;
 		this.accounts = accounts;
 		this.catalog = catalog;
 		this.warehouses = warehouses;
@@ -258,8 +261,10 @@ class DemoSeeder {
 		inventory.reverse(manager, wrong, "Delivery note was for the South Depot. Booked there instead.");
 		inventory.receive(operator, products.get("BAK-003"), south, "48", new BigDecimal("2.40"), "GC-8812");
 
-		// ---- Two years of weekly sales history, imported by the demand planner ----
+		// ---- Two and a half years of weekly sales history, imported by the demand planner ----
 		sales.generate(sandbox.teammates().get("Sara Okafor"), PRODUCTS.stream().map(DemoSeeder::pattern).toList());
+		// The first forecast runs in the background once the sandbox is saved.
+		forecasts.startForDemo(sandbox.teammates().get("Sara Okafor"));
 		return owner;
 	}
 

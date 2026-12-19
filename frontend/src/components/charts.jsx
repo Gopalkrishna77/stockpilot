@@ -278,3 +278,270 @@ export function HorizontalBars({ title, rows }) {
     </figure>
   )
 }
+
+const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'short', year: '2-digit' })
+const weekFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const isoToDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/**
+ * Weekly actual sales and a forecast on one axis. The forecast line continues from the past
+ * (what the method would have predicted, for comparison) into the future, where a light wash
+ * shows its 80% range. A dashed "Now" line marks where history ends.
+ *
+ * `rows`: [{ week: 'YYYY-MM-DD', actual, forecast, low, high }] with numbers or null, oldest
+ * first; `format` turns a number into display text.
+ */
+export function ForecastChart({ title, rows, nowWeek, format, height = 280 }) {
+  const [hover, setHover] = useState(null)
+  const [showTable, setShowTable] = useState(false)
+  const id = useId()
+  const [box, width] = useWidth(720)
+  const pad = { top: 16, right: 12, bottom: 28, left: 52 }
+  const plotW = width - pad.left - pad.right
+  const plotH = height - pad.top - pad.bottom
+  const values = rows.flatMap((r) => [r.actual, r.forecast, r.high]).filter((v) => v !== null && v !== undefined)
+  const max = niceMax(Math.max(1, ...values))
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max)
+  const step = rows.length > 1 ? plotW / (rows.length - 1) : plotW
+  const x = (i) => pad.left + i * step
+  const y = (v) => pad.top + plotH - (v / max) * plotH
+  const nowIndex = rows.findIndex((r) => r.week === nowWeek)
+
+  const line = (key) => {
+    let d = ''
+    let open = false
+    rows.forEach((r, i) => {
+      const v = r[key]
+      if (v === null || v === undefined) {
+        open = false
+        return
+      }
+      d += `${open ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`
+      open = true
+    })
+    return d
+  }
+  const band = (() => {
+    const pts = rows.map((r, i) => ({ i, r })).filter(({ r }) => r.low !== null && r.low !== undefined)
+    if (pts.length === 0) return ''
+    const top = pts.map(({ i, r }) => `${x(i).toFixed(1)},${y(r.high).toFixed(1)}`)
+    const bottom = pts.reverse().map(({ i, r }) => `${x(i).toFixed(1)},${y(r.low).toFixed(1)}`)
+    return `M${top.join('L')}L${bottom.join('L')}Z`
+  })()
+  // A month label at the first week of every quarter, thinned when space is short.
+  const labels = rows
+    .map((r, i) => ({ i, date: isoToDate(r.week) }))
+    .filter(({ date }) => date.getDate() <= 7 && date.getMonth() % 3 === 0)
+  const every = Math.max(1, Math.ceil(70 / (step * 13)))
+  const legend = [
+    { name: 'Actual sales', color: 'var(--series-1)', kind: 'line' },
+    { name: 'Forecast', color: 'var(--series-2)', kind: 'line' },
+    { name: '80% range', color: 'var(--series-2)', kind: 'wash' },
+  ]
+
+  function onMove(event) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const px = ((event.clientX - rect.left) / rect.width) * width
+    setHover(Math.max(0, Math.min(rows.length - 1, Math.round((px - pad.left) / step))))
+  }
+
+  return (
+    <figure ref={box} aria-labelledby={`${id}-title`} className="m-0">
+      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <span id={`${id}-title`} className="font-semibold">
+          {title}
+        </span>
+        <span className="flex flex-wrap items-center gap-4 text-sm text-ink-soft">
+          {legend.map((l) => (
+            <span key={l.name} className="flex items-center gap-1.5">
+              {l.kind === 'line' ? (
+                <span aria-hidden="true" className="h-0.5 w-4 rounded-full" style={{ background: l.color }} />
+              ) : (
+                <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: l.color, opacity: 0.18 }} />
+              )}
+              {l.name}
+            </span>
+          ))}
+          <TableToggle showTable={showTable} onToggle={() => setShowTable(!showTable)} />
+        </span>
+      </figcaption>
+
+      {showTable ? (
+        <div className="max-h-96 overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-surface">
+              <tr className="border-b border-line text-left text-ink-soft">
+                <th scope="col" className="py-2 font-medium">
+                  Week starting
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  Actual sales
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  Forecast
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  80% range
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...rows].reverse().map((r) => (
+                <tr key={r.week} className="border-b border-line">
+                  <th scope="row" className="py-1.5 text-left font-normal">
+                    {weekFormat.format(isoToDate(r.week))}
+                    {r.week > nowWeek && <span className="text-ink-soft"> (estimate)</span>}
+                  </th>
+                  <td className="py-1.5 text-right tabular-nums">{r.actual === null ? '—' : format(r.actual)}</td>
+                  <td className="py-1.5 text-right tabular-nums">{r.forecast === null ? '—' : format(r.forecast)}</td>
+                  <td className="py-1.5 text-right tabular-nums">
+                    {r.low === null ? '—' : `${format(r.low)} to ${format(r.high)}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="relative">
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            width={width}
+            height={height}
+            className="block max-w-full touch-none"
+            role="img"
+            aria-label={`${title}. Use "Show as table" for the values.`}
+            onMouseMove={onMove}
+            onMouseLeave={() => setHover(null)}
+          >
+            {ticks.map((t) => (
+              <g key={t}>
+                <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" />
+                <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--ink-soft)">
+                  {compact(t)}
+                </text>
+              </g>
+            ))}
+            {labels
+              .filter((_, k) => k % every === 0)
+              .map(({ i, date }) => (
+                <text key={i} x={x(i)} y={height - 8} textAnchor="middle" fontSize="11" fill="var(--ink-soft)">
+                  {monthFormat.format(date)}
+                </text>
+              ))}
+            <path d={band} fill="var(--series-2)" fillOpacity="0.12" />
+            <path
+              d={line('actual')}
+              fill="none"
+              stroke="var(--series-1)"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d={line('forecast')}
+              fill="none"
+              stroke="var(--series-2)"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            {nowIndex >= 0 && (
+              <g>
+                <line
+                  x1={x(nowIndex)}
+                  x2={x(nowIndex)}
+                  y1={pad.top}
+                  y2={pad.top + plotH}
+                  stroke="var(--ink-soft)"
+                  strokeWidth="1.5"
+                  strokeDasharray="6 4"
+                />
+                <text x={x(nowIndex) + 6} y={pad.top + 10} fontSize="11" fill="var(--ink-soft)">
+                  Now
+                </text>
+              </g>
+            )}
+            <line
+              x1={pad.left}
+              x2={width - pad.right}
+              y1={pad.top + plotH}
+              y2={pad.top + plotH}
+              stroke="var(--ink-soft)"
+              strokeWidth="1"
+            />
+            {hover !== null && (
+              <g>
+                <line
+                  x1={x(hover)}
+                  x2={x(hover)}
+                  y1={pad.top}
+                  y2={pad.top + plotH}
+                  stroke="var(--ink-soft)"
+                  strokeWidth="1"
+                />
+                {[
+                  ['actual', 'var(--series-1)'],
+                  ['forecast', 'var(--series-2)'],
+                ].map(([key, color]) =>
+                  rows[hover][key] === null || rows[hover][key] === undefined ? null : (
+                    <circle
+                      key={key}
+                      cx={x(hover)}
+                      cy={y(rows[hover][key])}
+                      r="4"
+                      fill={color}
+                      stroke="var(--surface)"
+                      strokeWidth="2"
+                    />
+                  ),
+                )}
+              </g>
+            )}
+          </svg>
+          {hover !== null && (
+            <div
+              role="status"
+              className="pointer-events-none absolute top-2 min-w-44 rounded-lg border border-line bg-surface px-3 py-2 text-sm shadow-md"
+              style={
+                hover < rows.length / 2
+                  ? { left: `${((x(hover) + 12) / width) * 100}%` }
+                  : { right: `${((width - x(hover) + 12) / width) * 100}%` }
+              }
+            >
+              <p className="font-medium">
+                Week of {weekFormat.format(isoToDate(rows[hover].week))}
+                {rows[hover].week > nowWeek && <span className="font-normal text-ink-soft"> · estimate</span>}
+              </p>
+              {[
+                ['Actual sales', 'actual', 'var(--series-1)'],
+                ['Forecast', 'forecast', 'var(--series-2)'],
+              ].map(([name, key, color]) =>
+                rows[hover][key] === null || rows[hover][key] === undefined ? null : (
+                  <p key={key} className="flex items-center justify-between gap-4">
+                    <span className="flex items-center gap-1.5 text-ink-soft">
+                      <span aria-hidden="true" className="h-0.5 w-3 rounded-full" style={{ background: color }} />
+                      {name}
+                    </span>
+                    <span className="tabular-nums">{format(rows[hover][key])}</span>
+                  </p>
+                ),
+              )}
+              {rows[hover].low !== null && rows[hover].low !== undefined && (
+                <p className="flex justify-between gap-4 text-ink-soft">
+                  <span>80% range</span>
+                  <span className="tabular-nums">
+                    {format(rows[hover].low)}–{format(rows[hover].high)}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </figure>
+  )
+}
