@@ -42,8 +42,30 @@ class AnalyticsController {
 	}
 
 	record Overview(String currency, BigDecimal stockValue, long itemsInStock, List<Amount> byCategory,
-			List<Amount> byWarehouse, RiskCounts risk, Total excess, Total slow, ReceiptCounts receipts,
-			AccuracySummary accuracy, int excessDays, int noSaleDays, int slowWeeks) {
+			List<Amount> byWarehouse, List<Amount> health, RiskCounts risk, Total excess, Total slow,
+			ReceiptCounts receipts, AccuracySummary accuracy, int excessDays, int noSaleDays, int slowWeeks) {
+	}
+
+	record TrendWeek(LocalDate week, BigDecimal actual, BigDecimal forecast) {
+	}
+
+	record SalesTrend(String currency, LocalDate lastActualWeek, List<TrendWeek> weeks) {
+	}
+
+	/** Bands of stock health, from most to least urgent. Each item is in exactly one. */
+	static final List<String> HEALTH_BANDS = List.of("OUT", "AT_RISK", "LOW", "HEALTHY", "EXCESS", "NOT_SELLING");
+
+	static String band(Classified c) {
+		if (c.risk() != Risk.OK) {
+			return c.risk().name();
+		}
+		if (c.excessValue().signum() > 0) {
+			return "EXCESS";
+		}
+		if (c.item().weeklyDemand().signum() == 0) {
+			return c.item().onHand().signum() > 0 ? "NOT_SELLING" : null;
+		}
+		return "HEALTHY";
 	}
 
 	record RiskRow(UUID productId, String sku, String productName, String unit, String warehouseCode,
@@ -116,6 +138,20 @@ class AnalyticsController {
 			.map(e -> new Amount(e.getKey(), e.getValue(), warehouseItems.get(e.getKey())))
 			.sorted(Comparator.comparing(Amount::label))
 			.toList();
+		Map<String, Long> bandItems = new LinkedHashMap<>();
+		Map<String, BigDecimal> bandValue = new LinkedHashMap<>();
+		for (String b : HEALTH_BANDS) {
+			bandItems.put(b, 0L);
+			bandValue.put(b, BigDecimal.ZERO.setScale(2));
+		}
+		for (Classified c : all) {
+			String b = band(c);
+			if (b != null) {
+				bandItems.merge(b, 1L, Long::sum);
+				bandValue.merge(b, c.item().value(), BigDecimal::add);
+			}
+		}
+		List<Amount> health = HEALTH_BANDS.stream().map(b -> new Amount(b, bandValue.get(b), bandItems.get(b))).toList();
 		RiskCounts risk = new RiskCounts(count(all, Risk.OUT), count(all, Risk.AT_RISK), count(all, Risk.LOW),
 				all.stream().filter(Classified::incomingCovers).count());
 		List<Classified> excess = all.stream().filter(c -> c.excessValue().signum() > 0).toList();
@@ -135,7 +171,7 @@ class AnalyticsController {
 		ReceiptCounts receipts = new ReceiptCounts((Long) r.get("late"), (Long) r.get("soon"), (Long) r.get("not_sent"),
 				((BigDecimal) r.get("open_value")).setScale(2, RoundingMode.HALF_UP));
 		return new Overview(currency(member), stockValue,
-				all.stream().filter(c -> c.item().onHand().signum() > 0).count(), byCategory, byWarehouse, risk,
+				all.stream().filter(c -> c.item().onHand().signum() > 0).count(), byCategory, byWarehouse, health, risk,
 				new Total(excess.size(), sum(excess.stream().map(Classified::excessValue).toList())),
 				new Total(slow.size(), sum(slow.stream().map(c -> c.item().value()).toList())), receipts,
 				accuracySummary(member), AnalyticsService.EXCESS_DAYS, AnalyticsService.NO_SALE_DAYS,
@@ -166,6 +202,57 @@ class AnalyticsController {
 	List<ReceiptRow> upcomingReceipts(CurrentMember member, @RequestParam(required = false) UUID warehouse) {
 		checkWarehouse(member, warehouse);
 		return receiptRows(member, warehouse);
+	}
+
+	/**
+	 * Weekly sales over the last year and the latest forecast ahead, both valued at each product's
+	 * standard cost, so products sold in different units can be added up.
+	 */
+	@GetMapping("/api/v1/analytics/sales-trend")
+	@Transactional(readOnly = true)
+	SalesTrend salesTrend(CurrentMember member, @RequestParam(required = false) UUID warehouse) {
+		checkWarehouse(member, warehouse);
+		LocalDate last = jdbc.sql("""
+				SELECT CAST(date_trunc('week', max(sold_on)) AS date) FROM sales_transaction
+				WHERE organization_id = :org AND (CAST(:warehouse AS uuid) IS NULL OR warehouse_id = :warehouse)
+				""").param("org", member.organizationId()).param("warehouse", warehouse).query(LocalDate.class).optional().orElse(null);
+		Map<LocalDate, BigDecimal> actual = new LinkedHashMap<>();
+		if (last != null) {
+			jdbc.sql("""
+					SELECT CAST(w AS date) AS week, coalesce(sum((t.quantity - t.returned) * coalesce(p.unit_cost, 0)), 0) AS value
+					FROM generate_series(CAST(:last AS date) - 357, CAST(:last AS date), interval '7 days') w
+					LEFT JOIN sales_transaction t ON t.organization_id = :org
+					     AND t.sold_on >= CAST(w AS date) AND t.sold_on < CAST(w AS date) + 7
+					     AND (CAST(:warehouse AS uuid) IS NULL OR t.warehouse_id = :warehouse)
+					LEFT JOIN product p ON p.id = t.product_id
+					GROUP BY w ORDER BY w
+					""")
+				.param("last", last)
+				.param("org", member.organizationId())
+				.param("warehouse", warehouse)
+				.query((rs, n) -> actual.put(rs.getObject("week", LocalDate.class),
+						rs.getBigDecimal("value").setScale(2, RoundingMode.HALF_UP)))
+				.list();
+		}
+		Map<LocalDate, BigDecimal> forecast = new LinkedHashMap<>();
+		jdbc.sql("""
+				SELECT v.week_start, sum(v.quantity * coalesce(p.unit_cost, 0)) AS value
+				FROM forecast_value v
+				JOIN forecast_series s ON s.id = v.series_id
+				JOIN product p ON p.id = s.product_id
+				WHERE s.run_id = (SELECT id FROM forecast_run WHERE organization_id = :org AND status = 'DONE'
+				                  ORDER BY created_at DESC LIMIT 1)
+				  AND (CAST(:warehouse AS uuid) IS NULL OR s.warehouse_id = :warehouse)
+				GROUP BY v.week_start ORDER BY v.week_start
+				""")
+			.param("org", member.organizationId())
+			.param("warehouse", warehouse)
+			.query((rs, n) -> forecast.put(rs.getObject(1, LocalDate.class), rs.getBigDecimal(2).setScale(2, RoundingMode.HALF_UP)))
+			.list();
+		java.util.TreeSet<LocalDate> weeks = new java.util.TreeSet<>(actual.keySet());
+		weeks.addAll(forecast.keySet());
+		List<TrendWeek> rows = weeks.stream().map(w -> new TrendWeek(w, actual.get(w), forecast.get(w))).toList();
+		return new SalesTrend(currency(member), last, rows);
 	}
 
 	@GetMapping("/api/v1/analytics/accuracy")

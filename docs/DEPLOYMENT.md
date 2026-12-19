@@ -1,14 +1,14 @@
 # Deploying StockPilot (free hosting)
 
-Status: **not deployed yet.**
+Status: **live since 2026-12-19.**
 
 | Part | Where | Update it with |
 |---|---|---|
-| Web app | Netlify (address to come) | `scripts/deploy-web.ps1` |
-| API | Render, free, Singapore (address to come) | `scripts/deploy-api.ps1`, once GitHub's checks pass |
+| Web app | <https://stockpilot-demo.netlify.app> | `scripts/deploy-web.ps1` |
+| API | <https://stockpilot-api-t05n.onrender.com> (Render, free, Singapore) | `scripts/deploy-api.ps1`, once GitHub's checks pass |
 | Database | Neon project `stockpilot` (PostgreSQL 16, free) | Migrations run when the API starts |
 
-StockPilot has its own Render service, Neon project and Netlify site; nothing is shared with InvoiceGuard. The keys the scripts use are in `.env.deploy`, which Git ignores. Type secrets only into the Neon, Render and Netlify dashboards. Never put them in Git, chat or screenshots.
+StockPilot has its own Render service, Neon project and Netlify site; nothing is shared with InvoiceGuard. Render's automatic deploys are off: pushing to GitHub deploys nothing until the checks pass and `scripts/deploy-api.ps1` runs. The keys the scripts use are in `.env.deploy`, which Git ignores. Type secrets only into the Neon, Render and Netlify dashboards. Never put them in Git, chat or screenshots.
 
 ## 1. Database: Neon
 1. Create a project called `stockpilot` with **PostgreSQL 16**, in Singapore if it is offered.
@@ -60,4 +60,4 @@ Expired sandboxes are deleted every 20 minutes while the server is awake, and be
 1. Run `scripts/backup-db.ps1`. It writes a private SQL file to `backups/`, which Git ignores.
 2. Restore it into an **empty** PostgreSQL 16 database: `psql -v ON_ERROR_STOP=1 -1 -d EMPTY_DATABASE -f FILE`.
 
-Don't use `pg_dump` alone: Neon adds a `pg_attver` setting that other servers refuse, and the script removes it.
+Don't use `pg_dump` alone: Neon adds a `pg_attver` setting that other servers refuse, and the script removes it. Tested on 2026-12-19: organisations, sales, movements, orders, stock value, ledger value and audit events matched the live database exactly, and the ledger still refused edits.

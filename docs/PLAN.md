@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** milestone 8 (analytics and dashboard) done
-- **Next action:** milestone 9, launch (deployment, security and accessibility pass, restore test, case study, portfolio entry)
+- **Stage:** launched at https://stockpilot-demo.netlify.app (milestone 9 done)
+- **Next action:** measure the wake-up time after the server has slept; then project 3, SupportPulse
 
 ## Milestones
 
@@ -86,6 +86,8 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | The dashboard shows what needs someone today (running short and not covered, suggestions to decide, orders to approve or late, deliveries due) for every role |
 | 2026-12-19 | Launch pass: removed InvoiceGuard's unused job endpoint settings (its CSRF exception and secret), so every state-changing request needs the CSRF token. Front-end packages have no known vulnerabilities |
 | 2026-12-19 | Each demo sandbox is about 10 MB (mostly sales history), so the public site allows 30 at once for 6 hours each, 5 per address an hour, to stay inside Neon's free 0.5 GB |
+| 2026-12-19 | Render's automatic deploys are off; deploys run from this PC after GitHub's checks pass, as for InvoiceGuard |
+| 2026-12-19 | Analytics charts: weekly sales at standard cost with the forecast (cases, kilos and packs can only be added as money), items by stock health, and expected against actual lead time. Stock value over time is left out until there is real history to show |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -105,3 +107,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 | 2026-12-19 | Milestone 6: replenishment settings, rules per product and warehouse (forecast or min/max, or excluded), calculation runs with every step written out, suggestions by supplier with totals, accept, change with a reason, dismiss and undo, all audited; demo gets suggestions after its forecast | 126 back-end (including hand-worked reorder figures), 35 front-end and the browser tests, including accessibility on the reorder pages in light and dark mode | Stock on order counts as zero until purchase orders arrive in milestone 7 |
 | 2026-12-19 | Milestone 7: purchase orders with drafting, approval by someone else, sending, receipts in parts that post to the ledger at the order price, closing short and cancelling with reasons; drafts from accepted suggestions; stock on order in replenishment; lead times expected against actual; print view; demo has orders at every stage including a late one | 130 back-end, 37 front-end and the browser tests, including a full order journey and accessibility on the order pages in light and dark mode | Orders are one currency (the organisation's) and one warehouse each |
 | 2026-12-19 | Milestone 8: analytics page (stock value by category and warehouse, running short with cover against lead time, excess, slow movers, deliveries due, forecast accuracy by category and against actual sales), CSV downloads with formula guard, dashboard figures for every role | 137 back-end (including hand-worked figures and the rule boundaries), 38 front-end and 12 browser tests including a real CSV download, accessibility in light and dark mode | Actual-versus-forecast accuracy appears only once sales after a forecast are imported; the demo has none yet |
+| 2026-12-19 | Milestone 9 launched: Neon, Render and Netlify set up; demo checked live (ready in 19 s, first forecast and suggestions 9 s later, secure cookies, security headers, CSV download); faked-address sign-in limit held; backup restored and figures matched; unused job settings removed; demo limited for the free database; sign-in page shows the real demo lifetime; three more analytics charts; guide, deployment notes and case study; portfolio entry published | 138 back-end, 38 front-end and 12 browser tests; all 5 GitHub checks green | Wake-up time not measured yet: the server stayed awake through the first 21-minute test |

@@ -173,7 +173,6 @@ function AtAGlance({ me }) {
           value={o.risk.out + o.risk.atRisk}
           to="/analytics#running-short"
           note={`${o.risk.coveredByIncoming} covered by orders`}
-          alert={o.risk.out + o.risk.atRisk > 0}
         />
         <Tile
           label="Suggestions to decide"

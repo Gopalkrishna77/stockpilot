@@ -2,7 +2,7 @@
 
 Inventory, demand forecasting and reordering for wholesalers, distributors and retailers. It keeps a traceable stock ledger, imports sales history, forecasts weekly demand and recommends what to order, showing its arithmetic.
 
-**Status: milestone 8 of 9.** Sign-in, teams and roles, the audit log, the demo sandbox, products, suppliers, warehouses, a full stock ledger, CSV imports and sales history, demand forecasting (four methods, tested on weeks they never saw, with an automatic choice), reorder suggestions that show their working and record every decision, and purchase orders (approved by someone else, received in parts, with lead times tracked), and analytics with CSV downloads work. Launch comes next. See [the plan](docs/PLAN.md).
+**Live demo: <https://stockpilot-demo.netlify.app>** (no sign-up; the free server may take a minute to wake up). Launched 19 December 2026. Sign-in, teams and roles, the audit log, the demo sandbox, products, suppliers, warehouses, a full stock ledger, CSV imports and sales history, demand forecasting (four methods, tested on weeks they never saw, with an automatic choice), reorder suggestions that show their working and record every decision, purchase orders (approved by someone else, received in parts, with lead times tracked), and analytics with charts and CSV downloads all work. See the [guide](docs/GUIDE.md), the [case study](docs/CASE_STUDY.md), how it is [deployed](docs/DEPLOYMENT.md) and [the plan](docs/PLAN.md).
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, React 19 (JavaScript), Vite, Tailwind CSS
 

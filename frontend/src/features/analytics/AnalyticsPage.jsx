@@ -3,7 +3,7 @@ import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { HorizontalBars } from '../../components/charts.jsx'
+import { ForecastChart, GroupedColumns, HorizontalBars } from '../../components/charts.jsx'
 import { Alert, Badge, Button, Card, InlineLoader, PageHeader, SelectField } from '../../components/ui.jsx'
 import { api } from '../../lib/api.js'
 import { formatDateTime } from '../../lib/labels.js'
@@ -25,6 +25,15 @@ const SLOW_REASONS = {
 }
 
 const PREVIEW = 10
+
+const HEALTH = {
+  OUT: { label: 'Out of stock', href: '#running-short' },
+  AT_RISK: { label: 'Runs out before delivery', href: '#running-short' },
+  LOW: { label: 'Low', href: '#running-short' },
+  HEALTHY: { label: 'Healthy' },
+  EXCESS: { label: 'Over 90 days of stock', href: '#excess' },
+  NOT_SELLING: { label: 'In stock, not selling', href: '#slow-movers' },
+}
 
 function exportUrl(kind, warehouse) {
   return `/api/v1/exports/${kind}.csv${warehouse ? `?warehouse=${warehouse}` : ''}`
@@ -95,6 +104,24 @@ export function AnalyticsPage() {
             />
           </dl>
 
+          <SalesTrend warehouse={warehouse} currency={o.currency} />
+
+          <Card
+            title="Stock health"
+            description="Every product in every warehouse, by how long its stock lasts at the expected rate of sale."
+          >
+            <HorizontalBars
+              title="Items by cover"
+              labelWidth="13rem"
+              rows={o.health.map((h) => ({
+                label: HEALTH[h.label].label,
+                href: h.items > 0 ? HEALTH[h.label].href : undefined,
+                value: h.items,
+                display: `${h.items} ${h.items === 1 ? 'item' : 'items'} · ${formatMoney(h.value, o.currency)}`,
+              }))}
+            />
+          </Card>
+
           <Card
             title="Stock value"
             description={`At weighted average cost.${o.byWarehouse.length > 1 ? ` ${o.byWarehouse.map((w) => `${w.label} ${formatMoney(w.value, o.currency)}`).join(' · ')}.` : ''}`}
@@ -118,6 +145,7 @@ export function AnalyticsPage() {
           <Excess warehouse={warehouse} currency={o.currency} days={o.excessDays} />
           <SlowMovers warehouse={warehouse} currency={o.currency} />
           <Arriving warehouse={warehouse} receipts={o.receipts} currency={o.currency} />
+          <SupplierLeadTimes />
           <Accuracy />
           <Downloads warehouse={warehouse} />
         </div>
@@ -403,6 +431,82 @@ function Arriving({ warehouse, receipts, currency }) {
         />
       )}
     </Section>
+  )
+}
+
+function SalesTrend({ warehouse, currency }) {
+  const trend = useList('sales-trend', warehouse)
+  const t = trend.data
+  return (
+    <Card
+      title="Sales trend"
+      description="Valued at each product’s standard cost, so cases, kilos and packs add up. The forecast is the latest run."
+    >
+      {trend.isPending && <InlineLoader />}
+      {trend.isError && <Alert tone="error">{trend.error.message}</Alert>}
+      {t && t.weeks.length === 0 && <p className="text-sm text-ink-soft">No sales or forecast yet.</p>}
+      {t && t.weeks.length > 0 && (
+        <ForecastChart
+          title={`Weekly sales at cost (${t.currency}), last 52 weeks and the forecast`}
+          rows={t.weeks.map((w) => ({
+            week: w.week,
+            actual: w.actual === null ? null : Number(w.actual),
+            forecast: w.forecast === null ? null : Number(w.forecast),
+            low: null,
+            high: null,
+          }))}
+          nowWeek={t.lastActualWeek ?? t.weeks[0].week}
+          format={(v) => formatMoney(v.toFixed(2), currency)}
+          range={false}
+          actualName="Sales"
+        />
+      )}
+    </Card>
+  )
+}
+
+/** Expected against actual lead time, for suppliers that have delivered against an order. */
+function SupplierLeadTimes() {
+  const leadTimes = useQuery({
+    queryKey: ['purchase-orders', 'lead-times', 'all'],
+    queryFn: () => api('/api/v1/purchase-orders/lead-times'),
+  })
+  const rows = leadTimes.data ?? []
+  const days = (n) => `${Number(n)} ${Number(n) === 1 ? 'day' : 'days'}`
+  return (
+    <Card
+      title="Supplier lead times"
+      description="Days from sending an order to its first delivery, against what each supplier’s terms say. All warehouses."
+    >
+      {leadTimes.isPending && <InlineLoader />}
+      {leadTimes.isError && <Alert tone="error">{leadTimes.error.message}</Alert>}
+      {leadTimes.isSuccess && rows.length === 0 && (
+        <p className="text-sm text-ink-soft">Nothing has been delivered against a purchase order yet.</p>
+      )}
+      {rows.length > 0 && (
+        <GroupedColumns
+          title="Expected and actual lead time"
+          categories={rows.map((r) => r.supplierName)}
+          categoryLabel="Supplier"
+          axisLabel={(name) => name.split(' ')[0]}
+          format={{ axis: (v) => (Number.isInteger(v) ? String(v) : '') }}
+          series={[
+            {
+              name: 'Expected',
+              color: 'var(--series-1)',
+              values: rows.map((r) => r.expectedDays),
+              labels: rows.map((r) => days(r.expectedDays)),
+            },
+            {
+              name: 'Average actual',
+              color: 'var(--series-2)',
+              values: rows.map((r) => Number(r.averageDays)),
+              labels: rows.map((r) => `${days(r.averageDays)} · ${r.onTime} of ${r.orders} on time`),
+            },
+          ]}
+        />
+      )}
+    </Card>
   )
 }
 

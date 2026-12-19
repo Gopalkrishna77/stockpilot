@@ -1,6 +1,7 @@
 package com.stockpilot.analytics;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -100,6 +101,48 @@ class AnalyticsTest extends IntegrationTest {
 		getAs(owner, "/api/v1/analytics/overview?warehouse=" + south).andExpect(jsonPath("$.stockValue").value("0.00"))
 			.andExpect(jsonPath("$.risk.out").value(1))
 			.andExpect(jsonPath("$.risk.atRisk").value(0));
+	}
+
+	@Test
+	void stockHealthBandsAndTheWeeklySalesTrend() throws Exception {
+		getAs(owner, "/api/v1/analytics/overview")
+			.andExpect(jsonPath("$.health[*].label").value(contains("OUT", "AT_RISK", "LOW", "HEALTHY", "EXCESS", "NOT_SELLING")))
+			.andExpect(jsonPath("$.health[0].items").value(1))
+			.andExpect(jsonPath("$.health[1].items").value(1))
+			.andExpect(jsonPath("$.health[3].items").value(0))
+			.andExpect(jsonPath("$.health[4].value").value("1200.00"))
+			// The gum is in stock with no forecast and no sales.
+			.andExpect(jsonPath("$.health[5].items").value(1))
+			.andExpect(jsonPath("$.health[5].value").value("100.00"));
+
+		// 10 cases of water sold two weeks ago, at a standard cost of 2.
+		jdbc.sql("UPDATE product SET unit_cost = 2 WHERE id = :id").param("id", UUID.fromString(water)).update();
+		UUID batch = UUID.randomUUID();
+		jdbc.sql("""
+				INSERT INTO import_batch (id, organization_id, type, file_name, file_hash, content, row_count, headers, status,
+				    created_by, created_at, committed_at)
+				VALUES (:id, :org, 'SALES', 'sales.csv', '\\x00', '', 1, '[]', 'COMMITTED', :user, now(), now())
+				""").param("id", batch).param("org", org).param("user", ownerId).update();
+		LocalDate twoWeeksAgo = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(2);
+		jdbc.sql("""
+				INSERT INTO sales_transaction (id, organization_id, import_batch_id, product_id, warehouse_id, sold_on, quantity,
+				    dedupe_key, created_at)
+				VALUES (:id, :org, :batch, :p, :w, :day, 10, 'k1', now())
+				""").param("id", UUID.randomUUID()).param("org", org).param("batch", batch)
+			.param("p", UUID.fromString(water)).param("w", UUID.fromString(north)).param("day", twoWeeksAgo.plusDays(2)).update();
+
+		getAs(owner, "/api/v1/analytics/sales-trend")
+			.andExpect(jsonPath("$.lastActualWeek").value(twoWeeksAgo.toString()))
+			// 52 weeks of history and 13 forecast weeks.
+			.andExpect(jsonPath("$.weeks.length()").value(65))
+			.andExpect(jsonPath("$.weeks[51].week").value(twoWeeksAgo.toString()))
+			.andExpect(jsonPath("$.weeks[51].actual").value("20.00"))
+			.andExpect(jsonPath("$.weeks[50].actual").value("0.00"))
+			// Water's forecast: 28 + 14 cases a week, at 2 each.
+			.andExpect(jsonPath("$.weeks[52].forecast").value("84.00"))
+			.andExpect(jsonPath("$.weeks[52].actual").isEmpty());
+		getAs(owner, "/api/v1/analytics/sales-trend?warehouse=" + south).andExpect(jsonPath("$.lastActualWeek").isEmpty())
+			.andExpect(jsonPath("$.weeks[0].forecast").value("28.00"));
 	}
 
 	@Test

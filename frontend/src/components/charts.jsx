@@ -57,7 +57,15 @@ function TableToggle({ showTable, onToggle }) {
  * Columns over time for two series side by side, such as forecast and actual sales per week.
  * `values` are numbers for drawing only; `format` turns them back into display text.
  */
-export function GroupedColumns({ title, categories, series, format, height = 220 }) {
+export function GroupedColumns({
+  title,
+  categories,
+  series,
+  format,
+  height = 220,
+  categoryLabel = 'Month',
+  axisLabel = (c) => c,
+}) {
   const [hover, setHover] = useState(null)
   const [showTable, setShowTable] = useState(false)
   const id = useId()
@@ -95,7 +103,7 @@ export function GroupedColumns({ title, categories, series, format, height = 220
             <thead>
               <tr className="border-b border-line text-left text-ink-soft">
                 <th scope="col" className="py-2 font-medium">
-                  Month
+                  {categoryLabel}
                 </th>
                 {series.map((s) => (
                   <th key={s.name} scope="col" className="py-2 text-right font-medium">
@@ -168,7 +176,7 @@ export function GroupedColumns({ title, categories, series, format, height = 220
                       fontSize="11"
                       fill="var(--ink-soft)"
                     >
-                      {c}
+                      {axisLabel(c)}
                     </text>
                   )}
                   {/* The hover target is the whole column of the month, larger than its bars. */}
@@ -259,7 +267,13 @@ export function HorizontalBars({ title, rows, labelWidth = '6.5rem' }) {
               style={{ gridTemplateColumns: `${labelWidth} minmax(0, 1fr)` }}
               title={`${r.label}: ${r.display}`}
             >
-              <span className="text-ink-soft">{r.label}</span>
+              {r.href ? (
+                <a href={r.href} className="text-brand underline">
+                  {r.label}
+                </a>
+              ) : (
+                <span className="text-ink-soft">{r.label}</span>
+              )}
               <span className="flex min-w-0 items-center gap-2">
                 <span
                   aria-hidden="true"
@@ -295,7 +309,15 @@ const isoToDate = (iso) => {
  * `rows`: [{ week: 'YYYY-MM-DD', actual, forecast, low, high }] with numbers or null, oldest
  * first; `format` turns a number into display text.
  */
-export function ForecastChart({ title, rows, nowWeek, format, height = 280 }) {
+export function ForecastChart({
+  title,
+  rows,
+  nowWeek,
+  format,
+  height = 280,
+  range = true,
+  actualName = 'Actual sales',
+}) {
   const [hover, setHover] = useState(null)
   const [showTable, setShowTable] = useState(false)
   const id = useId()
@@ -338,10 +360,10 @@ export function ForecastChart({ title, rows, nowWeek, format, height = 280 }) {
     .filter(({ date }) => date.getDate() <= 7 && date.getMonth() % 3 === 0)
   const every = Math.max(1, Math.ceil(70 / (step * 13)))
   const legend = [
-    { name: 'Actual sales', color: 'var(--series-1)', kind: 'line' },
+    { name: actualName, color: 'var(--series-1)', kind: 'line' },
     { name: 'Forecast', color: 'var(--series-2)', kind: 'line' },
-    { name: '80% range', color: 'var(--series-2)', kind: 'wash' },
-  ]
+    range && { name: '80% range', color: 'var(--series-2)', kind: 'wash' },
+  ].filter(Boolean)
 
   function onMove(event) {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -379,14 +401,16 @@ export function ForecastChart({ title, rows, nowWeek, format, height = 280 }) {
                   Week starting
                 </th>
                 <th scope="col" className="py-2 text-right font-medium">
-                  Actual sales
+                  {actualName}
                 </th>
                 <th scope="col" className="py-2 text-right font-medium">
                   Forecast
                 </th>
-                <th scope="col" className="py-2 text-right font-medium">
-                  80% range
-                </th>
+                {range && (
+                  <th scope="col" className="py-2 text-right font-medium">
+                    80% range
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -398,9 +422,11 @@ export function ForecastChart({ title, rows, nowWeek, format, height = 280 }) {
                   </th>
                   <td className="py-1.5 text-right tabular-nums">{r.actual === null ? '—' : format(r.actual)}</td>
                   <td className="py-1.5 text-right tabular-nums">{r.forecast === null ? '—' : format(r.forecast)}</td>
-                  <td className="py-1.5 text-right tabular-nums">
-                    {r.low === null ? '—' : `${format(r.low)} to ${format(r.high)}`}
-                  </td>
+                  {range && (
+                    <td className="py-1.5 text-right tabular-nums">
+                      {r.low === null ? '—' : `${format(r.low)} to ${format(r.high)}`}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -518,7 +544,7 @@ export function ForecastChart({ title, rows, nowWeek, format, height = 280 }) {
                 {rows[hover].week > nowWeek && <span className="font-normal text-ink-soft"> · estimate</span>}
               </p>
               {[
-                ['Actual sales', 'actual', 'var(--series-1)'],
+                [actualName, 'actual', 'var(--series-1)'],
                 ['Forecast', 'forecast', 'var(--series-2)'],
               ].map(([name, key, color]) =>
                 rows[hover][key] === null || rows[hover][key] === undefined ? null : (

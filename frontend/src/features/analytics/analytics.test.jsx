@@ -16,7 +16,37 @@ const overview = {
   risk: { out: 1, atRisk: 1, low: 0, coveredByIncoming: 1 },
   excess: { items: 1, value: '660.00' },
   slow: { items: 1, value: '100.00' },
+  health: [
+    { label: 'OUT', value: '0.00', items: 1 },
+    { label: 'AT_RISK', value: '84.00', items: 1 },
+    { label: 'LOW', value: '0.00', items: 0 },
+    { label: 'HEALTHY', value: '0.00', items: 0 },
+    { label: 'EXCESS', value: '1200.00', items: 1 },
+    { label: 'NOT_SELLING', value: '100.00', items: 1 },
+  ],
 }
+
+const trend = {
+  currency: 'USD',
+  lastActualWeek: '2026-12-07',
+  weeks: [
+    { week: '2026-11-30', actual: '120.00', forecast: null },
+    { week: '2026-12-07', actual: '140.00', forecast: null },
+    { week: '2026-12-14', actual: null, forecast: '150.00' },
+  ],
+}
+
+const leadTimes = [
+  {
+    supplierId: 's1',
+    supplierName: 'Meadowfield Dairy',
+    expectedDays: 2,
+    orders: 1,
+    averageDays: '3.0',
+    lastDays: 3,
+    onTime: 0,
+  },
+]
 
 const risk = [
   {
@@ -51,6 +81,8 @@ function handlers(extra = {}) {
     'GET /api/v1/analytics/slow-movers': [],
     'GET /api/v1/analytics/upcoming-receipts': [],
     'GET /api/v1/analytics/accuracy': { summary: null, categories: [], methods: {}, leastAccurate: [], realised: [] },
+    'GET /api/v1/analytics/sales-trend': trend,
+    'GET /api/v1/purchase-orders/lead-times': leadTimes,
     ...extra,
   }
 }
@@ -65,11 +97,24 @@ describe('analytics', () => {
         'GET /api/v1/analytics/excess?warehouse=w1': [],
         'GET /api/v1/analytics/slow-movers?warehouse=w1': [],
         'GET /api/v1/analytics/upcoming-receipts?warehouse=w1': [],
+        'GET /api/v1/analytics/sales-trend?warehouse=w1': trend,
       }),
     )
     renderRoute('/analytics')
     expect(await screen.findByText('$1,384.00')).toBeInTheDocument()
     expect(screen.getByRole('figure', { name: 'By category' })).toHaveTextContent('Pantry Staples')
+    const health = screen.getByRole('figure', { name: 'Items by cover' })
+    expect(within(health).getByRole('link', { name: 'Over 90 days of stock' })).toHaveAttribute('href', '#excess')
+    // An empty band names itself but links nowhere.
+    expect(within(health).queryByRole('link', { name: 'Low' })).not.toBeInTheDocument()
+    expect(health).toHaveTextContent('1 item · $1,200.00')
+    const sales = await screen.findByRole('figure', { name: /Weekly sales at cost/ })
+    expect(within(sales).queryByText('80% range')).not.toBeInTheDocument()
+    await userEvent.click(within(sales).getByRole('button', { name: 'Show as table' }))
+    expect(within(sales).getAllByRole('row')[1]).toHaveTextContent('$150.00')
+    const lead = await screen.findByRole('figure', { name: 'Expected and actual lead time' })
+    await userEvent.click(within(lead).getByRole('button', { name: 'Show as table' }))
+    expect(within(lead).getAllByRole('row')[1]).toHaveTextContent('Meadowfield Dairy2 days3 days · 0 of 1 on time')
 
     const short = screen.getByRole('region', { name: 'Running short' })
     const row = (await within(short).findAllByRole('row'))[1]
