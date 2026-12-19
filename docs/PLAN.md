@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** planning. PRD, architecture and plan drafted, waiting for approval
-- **Next action:** milestone 1, the foundation copied from InvoiceGuard
+- **Stage:** milestone 1 (foundation) done locally
+- **Next action:** milestone 2, products, suppliers and warehouses
 
 ## Milestones
 
@@ -42,6 +42,8 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Demo business: Greenleaf Wholesale Foods, a fictional grocery wholesaler with internationally familiar names (North Depot, South Depot), priced in US dollars |
 | 2026-12-19 | Same stack and free hosting as InvoiceGuard; its foundation is copied, not shared |
 | 2026-12-19 | Forecasting is written in Java inside the app, with weekly buckets |
+| 2026-12-19 | Local ports 5190/8090 (browser tests 5191/8091), so StockPilot runs next to InvoiceGuard |
+| 2026-12-19 | Own brand colour (navy #163e6b, light blue in dark mode) and a stacked-boxes logo; the PURCHASING role is shown as "Buyer" |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -53,3 +55,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 | Date | Done | Tested | Known issues |
 |---|---|---|---|
 | 2026-12-19 | Specification copied; PRD, architecture and plan drafted | Nothing to test yet | Waiting for approval |
+| 2026-12-19 | Milestone 1: InvoiceGuard's foundation copied and renamed (sign-in, team, audit log, settings, email outbox, demo sandboxes, CI, accessibility tests); invoicing removed; new roles and permissions; one clean first migration; Greenleaf demo team; own ports, colours and logo | 73 back-end, 22 front-end and 5 browser tests (including accessibility in light and dark mode) passed locally | Deploy scripts are disabled until StockPilot has its own Render and Netlify services (milestone 9) |

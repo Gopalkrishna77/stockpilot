@@ -1,0 +1,24 @@
+# Optional, for machines with Docker: docker compose up --build, then run the front end.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: stockpilot
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: stockpilot
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U stockpilot']
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/stockpilot
+      DB_USERNAME: stockpilot
+      DB_PASSWORD: local-only
+    ports: ['127.0.0.1:8080:8080']
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  db-data:

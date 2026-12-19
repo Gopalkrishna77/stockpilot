@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: stockpilot-api
+  config:
+    # Local settings live in backend/.env (git-ignored). Real environment variables win.
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      # Let idle connections close so the free database can go to sleep.
+      minimum-idle: 0
+      idle-timeout: 60000
+      connection-timeout: 15000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      # Logos are checked against 256 KB in code; this stops anything much larger early.
+      max-file-size: 300KB
+      max-request-size: 320KB
+  session:
+    # Cookie and time limits are set in identity/SessionConfig.java.
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 */15 * * * *"
+
+server:
+  port: ${PORT:8090}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+app:
+  version: ${RENDER_GIT_COMMIT:dev}
+  web-origin: ${APP_WEB_ORIGIN:http://localhost:5190}
+  # Public sign-up. The hosted demo will turn this off and offer demo accounts instead.
+  registration-enabled: ${APP_REGISTRATION_ENABLED:true}
+  # Shows every captured email, including password-reset links, to anyone. Local development only.
+  dev-mailbox: ${APP_DEV_MAILBOX:false}
+  mail:
+    # "capture" keeps email in the database (see the dev mailbox); "brevo" sends it for real.
+    provider: ${APP_MAIL_PROVIDER:capture}
+    brevo-api-key: ${BREVO_API_KEY:}
+    from-email: ${APP_MAIL_FROM_EMAIL:}
+    from-name: ${APP_MAIL_FROM_NAME:StockPilot}
+  # Render sets RENDER=true. Only then are the hosts' own visitor-address headers believed.
+  hosted: ${RENDER:false}
+  demo:
+    # "Try the demo" on the sign-in page: a sandbox organisation with sample data per visitor.
+    enabled: ${APP_DEMO_ENABLED:true}
+    lifetime-hours: ${APP_DEMO_LIFETIME_HOURS:24}
+    max-live: ${APP_DEMO_MAX_LIVE:300}
+    per-address-per-hour: ${APP_DEMO_PER_ADDRESS_PER_HOUR:10}
+  jobs:
+    # Shared with the scheduler that calls /api/v1/internal/jobs/daily. Empty switches that endpoint off.
+    secret: ${APP_JOBS_SECRET:}

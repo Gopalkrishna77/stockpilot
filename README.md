@@ -1,0 +1,66 @@
+# StockPilot
+
+Inventory, demand forecasting and reordering for wholesalers, distributors and retailers. It keeps a traceable stock ledger, imports sales history, forecasts weekly demand and recommends what to order, showing its arithmetic.
+
+**Status: milestone 1 of 9 (foundation).** Sign-in, teams and roles, the audit log, organisation settings and the demo sandbox work; the inventory features arrive milestone by milestone. See [the plan](docs/PLAN.md).
+
+**Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, React 19 (JavaScript), Vite, Tailwind CSS
+
+## Run it locally (Windows)
+
+You need JDK 21 (with `JAVA_HOME` set), Node 22.22 or newer, and PostgreSQL 16.
+
+**Once**, from this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-local-db.ps1
+cd frontend
+npm ci
+```
+
+The script asks for your PostgreSQL admin password, creates StockPilot's own user and databases, and writes `backend/.env`.
+
+**Each time**, from this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
+```
+
+This opens the API and the web app in two windows and then opens http://localhost:5190. Close the windows to stop them. StockPilot uses ports 5190 and 8090, so it can run next to InvoiceGuard (5180 and 8080).
+
+### Email in local development
+
+No email is really sent. Invitations and password-reset emails are saved, and you can read them at http://localhost:5190/dev/mailbox. That page shows every saved email to anyone who can reach it, so it is switched on only by `APP_DEV_MAILBOX=true` in `backend/.env`. It must never be on for a public site.
+
+## Test it
+
+```powershell
+cd backend
+.\mvnw.cmd verify
+```
+
+```powershell
+cd frontend
+npm run lint
+npm test
+```
+
+Back-end tests use the separate `stockpilot_test` database.
+
+**Browser tests** drive Microsoft Edge through whole journeys, including accessibility checks on every page. They start their own API (port 8091) and web app (port 5191) on the test database:
+
+```powershell
+cd backend
+.\mvnw.cmd package -DskipTests
+cd ..\frontend
+npm run e2e
+```
+
+## Documentation
+
+- [Original specification](docs/SPEC.md)
+- [Requirements](docs/PRD.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Plan and progress](docs/PLAN.md)
+
+All demo data is fictional. The foundation (sign-in, teams, audit log, demo sandboxes, CI) is adapted from [InvoiceGuard](https://github.com/Gopalkrishna77/invoiceguard).

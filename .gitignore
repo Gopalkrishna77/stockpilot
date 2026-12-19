@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Back end
+target/
+
+# Front end
+node_modules/
+dist/
+coverage/
+
+# Tools
+.idea/
+.vscode/
+.netlify/
+*.log
+test-results/
+playwright-report/
+dist-e2e/
+
+# Database copies
+backups/

@@ -1,0 +1,9 @@
+# The API proxy and security headers are written during the build by
+# frontend/scripts/write-netlify-files.mjs. Set VITE_API_ORIGIN in Netlify.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

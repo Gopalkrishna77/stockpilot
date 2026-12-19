@@ -1,0 +1,31 @@
+# Render Blueprint for the API. Values marked sync: false are typed into Render's
+# dashboard and must never be added here.
+services:
+  - type: web
+    name: stockpilot-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: APP_WEB_ORIGIN
+        sync: false
+      # Shared with the GitHub secret of the same name, for the daily reminder job.
+      - key: APP_JOBS_SECRET
+        sync: false
+      # The public site offers sandboxes instead of sign-ups, and never sends real email.
+      - key: APP_REGISTRATION_ENABLED
+        value: "false"
+      - key: APP_DEMO_ENABLED
+        value: "true"
+      - key: APP_MAIL_PROVIDER
+        value: capture

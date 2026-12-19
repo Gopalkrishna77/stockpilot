@@ -44,7 +44,7 @@ Accounting entries, invoicing customers (InvoiceGuard does that), barcode scanne
 
 ## 3. Roles and permissions
 
-| Action | Owner | Inventory manager | Warehouse operator | Demand planner | Purchasing | Analyst |
+| Action | Owner | Inventory manager | Warehouse operator | Demand planner | Buyer (purchasing) | Analyst |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | Team, roles, organisation settings | ✓ | | | | | |
 | Products, categories, warehouses | ✓ | ✓ | | | | |

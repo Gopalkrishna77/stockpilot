@@ -1,0 +1,4 @@
+# Tests always use their own database, never the development one.
+spring:
+  datasource:
+    url: ${TEST_DB_URL}

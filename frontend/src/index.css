@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+:root {
+  --ground: #f3f5f8;
+  --surface: #ffffff;
+  --line: #d3dae3;
+  --ink: #141d2b;
+  --ink-soft: #526072;
+  --brand: #163e6b;
+  --on-brand: #f4f6fa;
+  --good: #1c7a55;
+  --wait: #946200;
+  --bad: #b3361f;
+  /* Chart series, from the validated reference palette (blue, orange). */
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0e131b;
+    --surface: #161e2a;
+    --line: #2a3646;
+    --ink: #e6ebf2;
+    --ink-soft: #9aa8ba;
+    --brand: #8fb8ec;
+    --on-brand: #0e131b;
+    --good: #6fd3a5;
+    --wait: #e6b450;
+    --bad: #f08a72;
+    --series-1: #338ced;
+    --series-2: #e76624;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-good: var(--good);
+  --color-wait: var(--wait);
+  --color-bad: var(--bad);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}

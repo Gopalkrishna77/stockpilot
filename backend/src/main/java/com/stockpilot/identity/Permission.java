@@ -1,0 +1,19 @@
+package com.stockpilot.identity;
+
+/** What a role may do. The table in docs/PRD.md, section 3, is the source. */
+public enum Permission {
+	MANAGE_TEAM,
+	MANAGE_SETTINGS,
+	EDIT_CATALOG,
+	EDIT_SUPPLIERS,
+	RECORD_MOVEMENTS,
+	ADJUST_STOCK,
+	RUN_IMPORTS,
+	RUN_FORECASTS,
+	EDIT_REPLENISHMENT_POLICIES,
+	OVERRIDE_RECOMMENDATIONS,
+	EDIT_PURCHASE_ORDERS,
+	APPROVE_PURCHASE_ORDERS,
+	RECEIVE_GOODS,
+	VIEW_AUDIT_LOG
+}
