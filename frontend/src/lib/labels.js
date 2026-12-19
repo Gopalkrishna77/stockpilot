@@ -105,6 +105,10 @@ export function describeAuditEvent({ action, details = {} }) {
       return `cancelled a transfer of ${details.quantity} ${details.sku}`
     case 'reservation.cancelled':
       return `cancelled the reservation ${details.reference} for ${details.sku}`
+    case 'import.committed':
+      return `imported ${details.rows} rows from ${details.file}${details.skipped ? ` (skipped ${details.skipped})` : ''}`
+    case 'import.undone':
+      return `undid the import of ${details.file}`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':

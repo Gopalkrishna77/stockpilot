@@ -3,6 +3,7 @@ import {
   Boxes,
   Building2,
   LayoutDashboard,
+  LineChart,
   LogOut,
   Mail,
   Menu,
@@ -10,6 +11,7 @@ import {
   ScrollText,
   Sparkles,
   Truck,
+  Upload,
   Users,
   Warehouse,
   X,
@@ -48,10 +50,12 @@ export function RequireAuth() {
 function navigationFor(me) {
   return [
     {
-      // Imports, forecasts, reordering and purchase orders join this list as they are built.
+      // Forecasts, reordering and purchase orders join this list as they are built.
       items: [
         { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
         { to: '/stock', label: 'Stock', icon: Boxes },
+        { to: '/sales', label: 'Sales history', icon: LineChart },
+        { to: '/imports', label: 'Imports', icon: Upload },
         { to: '/products', label: 'Products', icon: Package },
         { to: '/suppliers', label: 'Suppliers', icon: Truck },
         { to: '/warehouses', label: 'Warehouses', icon: Warehouse },

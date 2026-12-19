@@ -15,6 +15,7 @@ import com.stockpilot.identity.CurrentMember;
 import com.stockpilot.identity.DemoAccounts;
 import com.stockpilot.identity.OrganizationProfile;
 import com.stockpilot.identity.Role;
+import com.stockpilot.importing.DemoSales;
 import com.stockpilot.inventory.DemoInventory;
 import com.stockpilot.warehouse.DemoWarehouses;
 
@@ -136,12 +137,38 @@ class DemoSeeder {
 	private final DemoCatalog catalog;
 	private final DemoWarehouses warehouses;
 	private final DemoInventory inventory;
+	private final DemoSales sales;
 
-	DemoSeeder(DemoAccounts accounts, DemoCatalog catalog, DemoWarehouses warehouses, DemoInventory inventory) {
+	DemoSeeder(DemoAccounts accounts, DemoCatalog catalog, DemoWarehouses warehouses, DemoInventory inventory,
+			DemoSales sales) {
 		this.accounts = accounts;
 		this.catalog = catalog;
 		this.warehouses = warehouses;
 		this.inventory = inventory;
+		this.sales = sales;
+	}
+
+	/** How each product sells, for the generated sales history. */
+	static DemoSales.Pattern pattern(Item item) {
+		String sku = item.sku();
+		String season = switch (sku) {
+			case "BEV-001", "BEV-002", "BEV-003", "BEV-004", "BEV-005", "BEV-006", "FRZ-001", "FRZ-006", "PER-004" -> "SUMMER";
+			case "SNK-003", "SNK-005", "SNK-001", "SNK-002", "DAI-004", "BAK-003", "HOU-007" -> "HOLIDAY";
+			case "SNK-008" -> "XMAS";
+			case "PER-006", "PAN-013" -> "SPARSE";
+			default -> "FLAT";
+		};
+		int base = switch (item.category()) {
+			case "Beverages" -> 26;
+			case "Dairy & Eggs" -> 34;
+			case "Bakery" -> 55;
+			case "Pantry Staples" -> 14;
+			case "Snacks & Confectionery" -> 12;
+			case "Frozen Foods" -> 10;
+			case "Household" -> 9;
+			default -> 7;
+		};
+		return new DemoSales.Pattern(sku, item.unit().equals("KG") ? base * 25 : base, season);
 	}
 
 	/** Creates and fills a sandbox in one transaction, and returns its owner. */
@@ -230,6 +257,9 @@ class DemoSeeder {
 				"GC-8812");
 		inventory.reverse(manager, wrong, "Delivery note was for the South Depot. Booked there instead.");
 		inventory.receive(operator, products.get("BAK-003"), south, "48", new BigDecimal("2.40"), "GC-8812");
+
+		// ---- Two years of weekly sales history, imported by the demand planner ----
+		sales.generate(sandbox.teammates().get("Sara Okafor"), PRODUCTS.stream().map(DemoSeeder::pattern).toList());
 		return owner;
 	}
 

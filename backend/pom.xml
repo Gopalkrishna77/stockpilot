@@ -37,6 +37,12 @@
 			<artifactId>spring-boot-starter-session-jdbc</artifactId>
 		</dependency>
 		<dependency>
+			<!-- Reads uploaded CSV files: quoted fields, line breaks inside fields, byte-order marks. -->
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+			<version>1.14.1</version>
+		</dependency>
+		<dependency>
 			<!-- Needed by Spring Security's Argon2 password hashing. -->
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk18on</artifactId>

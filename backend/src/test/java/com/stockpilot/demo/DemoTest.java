@@ -60,6 +60,10 @@ class DemoTest extends IntegrationTest {
 		getAs(visitor, "/api/v1/inventory/transfers").andExpect(jsonPath("$.length()").value(1));
 		getAs(visitor, "/api/v1/inventory/reservations").andExpect(jsonPath("$.length()").value(2));
 		getAs(visitor, "/api/v1/inventory/check").andExpect(jsonPath("$.length()").value(0));
+		getAs(visitor, "/api/v1/imports").andExpect(jsonPath("$[0].fileName").value("greenleaf-sales-history.csv"))
+			.andExpect(jsonPath("$[0].status").value("COMMITTED"))
+			.andExpect(jsonPath("$[0].rowCount").value(org.hamcrest.Matchers.greaterThan(10000)));
+		getAs(visitor, "/api/v1/sales?size=1").andExpect(jsonPath("$.totalItems").value(org.hamcrest.Matchers.greaterThan(10000)));
 		getAs(visitor, "/api/v1/inventory/balances?outOfStock=true").andExpect(jsonPath("$.totalItems").value(7));
 		// Every product has exactly one preferred supplier.
 		org.assertj.core.api.Assertions.assertThat(jdbc.sql("""

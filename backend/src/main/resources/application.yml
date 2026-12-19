@@ -25,9 +25,9 @@ spring:
       enabled: true
   servlet:
     multipart:
-      # Logos are checked against 256 KB in code; this stops anything much larger early.
-      max-file-size: 300KB
-      max-request-size: 320KB
+      # CSV imports may be up to 5 MB. Logos are checked against 256 KB in code.
+      max-file-size: 5MB
+      max-request-size: 6MB
   session:
     # Cookie and time limits are set in identity/SessionConfig.java.
     jdbc:

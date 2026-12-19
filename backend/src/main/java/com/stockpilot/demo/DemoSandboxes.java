@@ -22,10 +22,13 @@ class DemoSandboxes {
 
 	/** Children before parents. Each statement is limited to the one organisation. */
 	private static final List<String> DELETES = List.of(
+			"DELETE FROM sales_transaction WHERE organization_id = :org",
+			"DELETE FROM import_created WHERE batch_id IN (SELECT id FROM import_batch WHERE organization_id = :org)",
 			"DELETE FROM inventory_movement WHERE organization_id = :org",
 			"DELETE FROM inventory_balance WHERE organization_id = :org",
 			"DELETE FROM stock_transfer WHERE organization_id = :org",
 			"DELETE FROM reservation WHERE organization_id = :org",
+			"DELETE FROM import_batch WHERE organization_id = :org",
 			"DELETE FROM supplier_product WHERE organization_id = :org",
 			"DELETE FROM location WHERE organization_id = :org",
 			"DELETE FROM warehouse WHERE organization_id = :org",

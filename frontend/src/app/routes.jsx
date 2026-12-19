@@ -23,6 +23,10 @@ import { MovementsPage } from '../features/stock/MovementsPage.jsx'
 import { RecordMovementPage } from '../features/stock/RecordMovementPage.jsx'
 import { ReservationsPage } from '../features/stock/ReservationsPage.jsx'
 import { StockPage } from '../features/stock/StockPage.jsx'
+import { ImportPage } from '../features/imports/ImportPage.jsx'
+import { ImportsPage } from '../features/imports/ImportsPage.jsx'
+import { NewImportPage } from '../features/imports/NewImportPage.jsx'
+import { SalesPage } from '../features/sales/SalesPage.jsx'
 import { TransfersPage } from '../features/stock/TransfersPage.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
@@ -48,6 +52,10 @@ const pages = [
       { path: 'stock/transfers', element: <TransfersPage /> },
       { path: 'stock/reservations', element: <ReservationsPage /> },
       { path: 'stock/record/:kind', element: <RecordMovementPage /> },
+      { path: 'sales', element: <SalesPage /> },
+      { path: 'imports', element: <ImportsPage /> },
+      { path: 'imports/new', element: <NewImportPage /> },
+      { path: 'imports/:id', element: <ImportPage /> },
       { path: 'products', element: <ProductsPage /> },
       { path: 'products/new', element: <ProductPage /> },
       { path: 'products/categories', element: <CategoriesPage /> },

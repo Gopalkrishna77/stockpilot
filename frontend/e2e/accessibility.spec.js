@@ -22,7 +22,9 @@ for (const colorScheme of ['light', 'dark']) {
     const products = await (await page.request.get('/api/v1/products?size=1')).json()
     const suppliers = await (await page.request.get('/api/v1/suppliers?size=1')).json()
     const warehouses = await (await page.request.get('/api/v1/warehouses')).json()
+    const imports = await (await page.request.get('/api/v1/imports')).json()
     const details = [
+      `/imports/${imports[0].id}`,
       `/products/${products.items[0].id}`,
       `/suppliers/${suppliers.items[0].id}`,
       `/warehouses/${warehouses[0].id}`,
