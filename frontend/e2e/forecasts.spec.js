@@ -15,6 +15,8 @@ test('the demo forecasts every product, explains the choice and charts it', asyn
 
   await page.getByRole('searchbox', { name: 'Search products' }).fill('FRZ-001')
   await page.getByRole('combobox', { name: 'Warehouse' }).selectOption({ label: 'NORTH · North Depot' })
+  // Wait for both filters to apply: one product in one warehouse.
+  await expect(page.getByRole('link', { name: 'Vanilla Ice Cream 2 L' })).toHaveCount(1)
   await page.getByRole('link', { name: 'Vanilla Ice Cream 2 L' }).click()
   await expect(page.getByRole('heading', { name: 'Vanilla Ice Cream 2 L' })).toBeVisible()
   await expect(page.getByRole('figure', { name: /Weekly demand and forecast/ })).toBeVisible()
