@@ -39,7 +39,7 @@ Each feature follows the same order: migration → back end → tests → screen
 | Date | Decision |
 |---|---|
 | 2026-12-19 | StockPilot is project 2. Full specification for version 1; variants, batch and expiry, and notifications move to 1.1 |
-| 2026-12-19 | Demo business: a fictional grocery wholesaler in Hyderabad (Annapurna Wholesale), 2 warehouses |
+| 2026-12-19 | Demo business: Greenleaf Wholesale Foods, a fictional grocery wholesaler with internationally familiar names (North Depot, South Depot), priced in US dollars |
 | 2026-12-19 | Same stack and free hosting as InvoiceGuard; its foundation is copied, not shared |
 | 2026-12-19 | Forecasting is written in Java inside the app, with weekly buckets |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |

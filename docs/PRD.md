@@ -8,7 +8,7 @@ StockPilot helps wholesalers, distributors and retailers know what they have, wh
 
 It is **not** an accounting system, a point-of-sale system or a warehouse robot controller. Forecasts are estimates, and the app says so wherever one is shown.
 
-**Demo story:** *Annapurna Wholesale* (fictional), a grocery and household-goods wholesaler in Hyderabad with 2 warehouses, about 60 products and 8 suppliers. It has 2 years of weekly sales history with festival peaks (Diwali, Sankranti, Ramzan), summer drinks demand and a few slow-moving items.
+**Demo story:** *Greenleaf Wholesale Foods* (fictional), a grocery and household-goods wholesaler with 2 warehouses (North Depot and South Depot), about 60 products and 8 suppliers, trading in US dollars. It has 2 years of weekly sales history with a year-end holiday peak, a summer rise in drinks and ice cream, steady staples and a few slow-moving items. All names are invented.
 
 **Why we are building it**
 1. A live demo of inventory, forecasting and purchasing, one of the most requested kinds of business software.
