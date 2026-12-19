@@ -56,7 +56,7 @@ public abstract class IntegrationTest {
 	@BeforeEach
 	void emptyDatabase() {
 		jdbc.sql("""
-				TRUNCATE audit_event, email_message, password_reset_token, invitation, organization_logo, membership,
+				TRUNCATE supplier_product, location, warehouse, supplier, product, product_category, audit_event, email_message, password_reset_token, invitation, organization_logo, membership,
 				         app_user, organization, spring_session_attributes, spring_session CASCADE
 				""").update();
 		limits.resetAll();

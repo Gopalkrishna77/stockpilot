@@ -12,6 +12,13 @@ import { MailboxPage } from '../features/dev/MailboxPage.jsx'
 import { RequireAuth } from '../features/shell/AppShell.jsx'
 import { TeamPage } from '../features/team/TeamPage.jsx'
 import { OrganizationPage } from '../features/settings/OrganizationPage.jsx'
+import { CategoriesPage } from '../features/products/CategoriesPage.jsx'
+import { ProductPage } from '../features/products/ProductPage.jsx'
+import { ProductsPage } from '../features/products/ProductsPage.jsx'
+import { SupplierPage } from '../features/suppliers/SupplierPage.jsx'
+import { SuppliersPage } from '../features/suppliers/SuppliersPage.jsx'
+import { WarehousePage } from '../features/warehouses/WarehousePage.jsx'
+import { WarehousesPage } from '../features/warehouses/WarehousesPage.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 const pages = [
@@ -31,6 +38,16 @@ const pages = [
     element: <RequireAuth />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'products', element: <ProductsPage /> },
+      { path: 'products/new', element: <ProductPage /> },
+      { path: 'products/categories', element: <CategoriesPage /> },
+      { path: 'products/:id', element: <ProductPage /> },
+      { path: 'suppliers', element: <SuppliersPage /> },
+      { path: 'suppliers/new', element: <SupplierPage /> },
+      { path: 'suppliers/:id', element: <SupplierPage /> },
+      { path: 'warehouses', element: <WarehousesPage /> },
+      { path: 'warehouses/new', element: <WarehousePage /> },
+      { path: 'warehouses/:id', element: <WarehousePage /> },
       { path: 'settings/organization', element: <OrganizationPage /> },
       { path: 'settings/team', element: <TeamPage /> },
       { path: 'settings/audit', element: <AuditPage /> },

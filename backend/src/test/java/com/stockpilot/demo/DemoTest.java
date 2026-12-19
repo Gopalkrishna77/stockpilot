@@ -54,6 +54,14 @@ class DemoTest extends IntegrationTest {
 		getAs(visitor, "/api/v1/organization").andExpect(jsonPath("$.profile.defaultCurrency").value("USD"));
 		getAs(visitor, "/api/v1/members").andExpect(jsonPath("$.items.length()").value(6));
 		getAs(visitor, "/api/v1/emails").andExpect(status().isOk());
+		getAs(visitor, "/api/v1/products?size=100").andExpect(jsonPath("$.totalItems").value(63));
+		getAs(visitor, "/api/v1/suppliers").andExpect(jsonPath("$.totalItems").value(9));
+		getAs(visitor, "/api/v1/warehouses").andExpect(jsonPath("$.length()").value(2));
+		// Every product has exactly one preferred supplier.
+		org.assertj.core.api.Assertions.assertThat(jdbc.sql("""
+				SELECT count(*) FROM product p WHERE p.organization_id = :org
+				  AND (SELECT count(*) FROM supplier_product sp WHERE sp.product_id = p.id AND sp.preferred) <> 1
+				""").param("org", organizationOf(visitor)).query(Integer.class).single()).isZero();
 		getAs(visitor, "/api/v1/audit-events").andExpect(status().isOk());
 
 		// A second visitor sees only their own sandbox.

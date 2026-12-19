@@ -2,7 +2,7 @@
 
 Inventory, demand forecasting and reordering for wholesalers, distributors and retailers. It keeps a traceable stock ledger, imports sales history, forecasts weekly demand and recommends what to order, showing its arithmetic.
 
-**Status: milestone 1 of 9 (foundation).** Sign-in, teams and roles, the audit log, organisation settings and the demo sandbox work; the inventory features arrive milestone by milestone. See [the plan](docs/PLAN.md).
+**Status: milestone 2 of 9.** Sign-in, teams and roles, the audit log, the demo sandbox, and products, suppliers (with their terms) and warehouses (with bins) work. Stock movements, imports, forecasting and purchasing come next. See [the plan](docs/PLAN.md).
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, React 19 (JavaScript), Vite, Tailwind CSS
 

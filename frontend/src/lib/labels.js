@@ -53,6 +53,50 @@ export function describeAuditEvent({ action, details = {} }) {
       return 'changed the logo'
     case 'organization.logo_removed':
       return 'removed the logo'
+    case 'category.created':
+      return `added the category ${details.name}`
+    case 'category.renamed':
+      return `renamed the category ${details.from} to ${details.to}`
+    case 'category.deleted':
+      return `deleted the category ${details.name}`
+    case 'product.created':
+      return `added the product ${details.sku} · ${details.name}`
+    case 'product.updated':
+      return `updated product ${details.sku}’s ${listFields(details.fields)}`
+    case 'product.archived':
+      return `archived the product ${details.sku}`
+    case 'product.restored':
+      return `restored the product ${details.sku}`
+    case 'supplier.created':
+      return `added the supplier ${details.name}`
+    case 'supplier.updated':
+      return `updated supplier ${details.name}’s ${listFields(details.fields)}`
+    case 'supplier.archived':
+      return `archived the supplier ${details.name}`
+    case 'supplier.restored':
+      return `restored the supplier ${details.name}`
+    case 'supplier_product.added':
+      return `started buying ${details.sku} from ${details.supplier}${details.preferred ? ' (preferred)' : ''}`
+    case 'supplier_product.updated':
+      return `changed ${details.supplier}’s terms for ${details.sku}`
+    case 'supplier_product.removed':
+      return `stopped buying ${details.sku} from ${details.supplier}`
+    case 'warehouse.created':
+      return `added the warehouse ${details.code} · ${details.name}`
+    case 'warehouse.updated':
+      return `updated warehouse ${details.code}’s ${listFields(details.fields)}`
+    case 'warehouse.archived':
+      return `archived the warehouse ${details.code}`
+    case 'warehouse.restored':
+      return `restored the warehouse ${details.code}`
+    case 'location.added':
+      return `added bin ${details.location} in ${details.warehouse}`
+    case 'location.updated':
+      return `changed bin ${details.location} in ${details.warehouse}`
+    case 'location.archived':
+      return `archived bin ${details.location} in ${details.warehouse}`
+    case 'location.restored':
+      return `restored bin ${details.location} in ${details.warehouse}`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':
@@ -73,6 +117,12 @@ const FIELD_LABELS = {
   defaultCurrency: 'currency',
   timeZone: 'time zone',
   purchaseOrderPrefix: 'purchase order prefix',
+  sku: 'SKU',
+  categoryId: 'category',
+  unitCost: 'standard cost',
+  contactName: 'contact',
+  defaultLeadTimeDays: 'lead time',
+  allowNegativeStock: 'negative stock setting',
 }
 
 function listFields(fields = []) {

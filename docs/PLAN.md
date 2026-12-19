@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** milestone 1 (foundation) done locally
-- **Next action:** milestone 2, products, suppliers and warehouses
+- **Stage:** milestone 2 (products, suppliers, warehouses) done
+- **Next action:** milestone 3, the stock ledger
 
 ## Milestones
 
@@ -44,6 +44,10 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Forecasting is written in Java inside the app, with weekly buckets |
 | 2026-12-19 | Local ports 5190/8090 (browser tests 5191/8091), so StockPilot runs next to InvoiceGuard |
 | 2026-12-19 | Own brand colour (navy #163e6b, light blue in dark mode) and a stacked-boxes logo; the PURCHASING role is shown as "Buyer" |
+| 2026-12-19 | Units are a fixed list (each, case, pack, bag, bottle, kg, L); kg and L allow 3 decimal places, the rest whole numbers, checked on both sides |
+| 2026-12-19 | Products, suppliers and warehouses are archived, never deleted; categories can be deleted only while unused |
+| 2026-12-19 | One preferred supplier per product, enforced by a partial unique index; choosing another moves the flag |
+| 2026-12-19 | Demo barcodes use the 20 prefix (reserved for internal numbering), so none matches a real product |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -56,3 +60,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 |---|---|---|---|
 | 2026-12-19 | Specification copied; PRD, architecture and plan drafted | Nothing to test yet | Waiting for approval |
 | 2026-12-19 | Milestone 1: InvoiceGuard's foundation copied and renamed (sign-in, team, audit log, settings, email outbox, demo sandboxes, CI, accessibility tests); invoicing removed; new roles and permissions; one clean first migration; Greenleaf demo team; own ports, colours and logo | 73 back-end, 22 front-end and 5 browser tests (including accessibility in light and dark mode) passed locally | Deploy scripts are disabled until StockPilot has its own Render and Netlify services (milestone 9) |
+| 2026-12-19 | Milestone 2: categories, products (SKU, unit, barcode, standard cost), suppliers with terms (price, lead time, minimum order, multiple, preferred), warehouses with bins; screens for each; Greenleaf demo with 63 products, 9 suppliers and 2 warehouses | 84 back-end and 26 front-end tests passed locally; new browser journey and demo test passed locally; accessibility passed in dark mode locally | The laptop ran out of memory during the full browser run (OneDrive was using about 3.4 GB), so GitHub CI is the full check |

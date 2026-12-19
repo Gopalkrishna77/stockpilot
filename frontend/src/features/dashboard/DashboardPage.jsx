@@ -27,7 +27,16 @@ export function DashboardPage() {
 function GettingStarted({ me }) {
   const organization = useOrganization()
   const members = useQuery({ queryKey: ['members'], queryFn: () => api('/api/v1/members') })
-  if ([organization, members].some((q) => !q.isSuccess)) return null
+  const warehouses = useQuery({ queryKey: ['warehouses'], queryFn: () => api('/api/v1/warehouses') })
+  const products = useQuery({
+    queryKey: ['products', { search: '', category: '', archived: false, page: 0 }],
+    queryFn: () => api('/api/v1/products?q=&archived=false&page=0&size=25'),
+  })
+  const suppliers = useQuery({
+    queryKey: ['suppliers', { search: '', archived: false, page: 0 }],
+    queryFn: () => api('/api/v1/suppliers?q=&archived=false&page=0&size=25'),
+  })
+  if ([organization, members, warehouses, products, suppliers].some((q) => !q.isSuccess)) return null
 
   const settings = can(me, 'MANAGE_SETTINGS')
   const steps = [
@@ -40,6 +49,21 @@ function GettingStarted({ me }) {
       done: members.data.totalItems > 1,
       title: 'Invite your team',
       action: can(me, 'MANAGE_TEAM') && { to: '/settings/team', label: 'Invite people' },
+    },
+    {
+      done: warehouses.data.length > 0,
+      title: 'Add a warehouse',
+      action: can(me, 'EDIT_CATALOG') && { to: '/warehouses/new', label: 'Add a warehouse' },
+    },
+    {
+      done: products.data.totalItems > 0,
+      title: 'Add your products',
+      action: can(me, 'EDIT_CATALOG') && { to: '/products/new', label: 'Add a product' },
+    },
+    {
+      done: suppliers.data.totalItems > 0,
+      title: 'Add your suppliers',
+      action: can(me, 'EDIT_SUPPLIERS') && { to: '/suppliers/new', label: 'Add a supplier' },
     },
   ]
   if (steps.every((s) => s.done)) return null

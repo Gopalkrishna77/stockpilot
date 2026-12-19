@@ -112,4 +112,7 @@ export const dashboardHandlers = {
   'GET /api/v1/members': { items: [], totalItems: 1 },
   'GET /api/v1/organization': organization,
   'GET /api/v1/audit-events?size=5': { items: [] },
+  'GET /api/v1/warehouses': [],
+  'GET /api/v1/products?q=&archived=false&page=0&size=25': { items: [], totalItems: 0, totalPages: 0 },
+  'GET /api/v1/suppliers?q=&archived=false&page=0&size=25': { items: [], totalItems: 0, totalPages: 0 },
 }

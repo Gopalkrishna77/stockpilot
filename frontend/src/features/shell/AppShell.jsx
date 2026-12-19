@@ -1,5 +1,18 @@
 import { useMutation } from '@tanstack/react-query'
-import { Building2, LayoutDashboard, LogOut, Mail, Sparkles, Menu, ScrollText, Users, X } from 'lucide-react'
+import {
+  Building2,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  Package,
+  ScrollText,
+  Sparkles,
+  Truck,
+  Users,
+  Warehouse,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 
@@ -35,7 +48,12 @@ function navigationFor(me) {
   return [
     {
       // Products, stock, imports, forecasts, reordering and purchase orders join this list as they are built.
-      items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+      items: [
+        { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+        { to: '/products', label: 'Products', icon: Package },
+        { to: '/suppliers', label: 'Suppliers', icon: Truck },
+        { to: '/warehouses', label: 'Warehouses', icon: Warehouse },
+      ],
     },
     {
       title: 'Settings',
