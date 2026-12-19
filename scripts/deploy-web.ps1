@@ -1,10 +1,8 @@
 # Builds the web app and publishes it to Netlify. Needs "npx netlify login" once.
 # The API deploys itself: Render follows the main branch after GitHub's checks pass.
 $ErrorActionPreference = 'Stop'
-# Filled in when StockPilot's Render service and Netlify site are created (milestone 9).
-$env:VITE_API_ORIGIN = ''
-$site = ''
-if (-not $site -or -not $env:VITE_API_ORIGIN) { throw 'StockPilot has no Netlify site yet.' }
+$env:VITE_API_ORIGIN = 'https://stockpilot-api-t05n.onrender.com'
+$site = 'be633435-1b7b-46c1-bb3d-9c9ac4606282' # stockpilot-demo.netlify.app
 $frontend = Join-Path $PSScriptRoot '..\frontend'
 $out = Join-Path ([IO.Path]::GetTempPath()) 'stockpilot-web'
 

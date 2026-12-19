@@ -10,5 +10,5 @@ export function useFeatures() {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })
-  return data?.features ?? { registration: true, demo: false }
+  return data?.features ?? { registration: true, demo: false, demoLifetimeHours: 24 }
 }

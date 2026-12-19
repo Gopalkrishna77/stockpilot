@@ -56,7 +56,7 @@ export function LoginPage() {
     >
       {features.demo && (
         <div className="mb-6 space-y-6">
-          <DemoButton />
+          <DemoButton lifetimeHours={features.demoLifetimeHours} />
           <p className="flex items-center gap-3 text-xs tracking-wide text-ink-soft uppercase">
             <span aria-hidden="true" className="h-px flex-1 bg-line" />
             or sign in

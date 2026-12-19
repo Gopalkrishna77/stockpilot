@@ -6,7 +6,7 @@ import { api } from '../../lib/api.js'
 import { useApplySignIn } from './session.js'
 
 /** Starts a private sandbox full of sample data and signs the visitor in as its owner. */
-export function DemoButton() {
+export function DemoButton({ lifetimeHours = 24 }) {
   const applySignIn = useApplySignIn()
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState(null)
@@ -30,7 +30,7 @@ export function DemoButton() {
       </h2>
       <p className="mt-1 text-sm text-ink-soft">
         Get your own copy of a sample grocery wholesaler, with its products, warehouses and team. It’s private to you
-        and deleted after 24 hours.
+        and deleted after {lifetimeHours === 1 ? '1 hour' : `${lifetimeHours} hours`}.
       </p>
       {error && (
         <Alert tone="error" className="mt-3">

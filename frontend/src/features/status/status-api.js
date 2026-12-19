@@ -6,7 +6,13 @@ const statusSchema = z.object({
   version: z.string(),
   serverTime: z.string(),
   // Older servers don't send this; assume the defaults of a local install.
-  features: z.object({ registration: z.boolean(), demo: z.boolean() }).default({ registration: true, demo: false }),
+  features: z
+    .object({
+      registration: z.boolean(),
+      demo: z.boolean(),
+      demoLifetimeHours: z.number().int().positive().default(24),
+    })
+    .default({ registration: true, demo: false, demoLifetimeHours: 24 }),
 })
 
 const WAKE_TIMEOUT_MS = 90_000

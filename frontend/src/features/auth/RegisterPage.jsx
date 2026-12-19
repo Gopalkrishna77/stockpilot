@@ -25,11 +25,12 @@ const schema = z.object({
 
 export function RegisterPage() {
   const features = useFeatures()
-  if (!features.registration) return <RegistrationClosed demo={features.demo} />
+  if (!features.registration)
+    return <RegistrationClosed demo={features.demo} lifetimeHours={features.demoLifetimeHours} />
   return <RegistrationForm />
 }
 
-function RegistrationClosed({ demo }) {
+function RegistrationClosed({ demo, lifetimeHours }) {
   return (
     <AuthLayout
       title="Sign-ups are closed"
@@ -43,7 +44,7 @@ function RegistrationClosed({ demo }) {
         </>
       }
     >
-      {demo && <DemoButton />}
+      {demo && <DemoButton lifetimeHours={lifetimeHours} />}
     </AuthLayout>
   )
 }

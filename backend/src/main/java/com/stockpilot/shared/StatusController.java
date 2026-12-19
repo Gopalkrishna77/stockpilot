@@ -19,7 +19,7 @@ class StatusController {
 
 	private static final Logger log = LoggerFactory.getLogger(StatusController.class);
 
-	record Features(boolean registration, boolean demo) {
+	record Features(boolean registration, boolean demo, int demoLifetimeHours) {
 	}
 
 	record StatusResponse(String api, String database, String version, Instant serverTime, Features features) {
@@ -30,9 +30,10 @@ class StatusController {
 	private final Features features;
 
 	StatusController(JdbcClient jdbc, @Value("${app.version}") String version,
-			@Value("${app.registration-enabled}") boolean registration, @Value("${app.demo.enabled}") boolean demo) {
+			@Value("${app.registration-enabled}") boolean registration, @Value("${app.demo.enabled}") boolean demo,
+			@Value("${app.demo.lifetime-hours}") int demoLifetimeHours) {
 		this.jdbc = jdbc;
-		this.features = new Features(registration, demo);
+		this.features = new Features(registration, demo, demoLifetimeHours);
 		this.version = version.length() > 7 ? version.substring(0, 7) : version;
 	}
 
