@@ -19,6 +19,11 @@ import { SupplierPage } from '../features/suppliers/SupplierPage.jsx'
 import { SuppliersPage } from '../features/suppliers/SuppliersPage.jsx'
 import { WarehousePage } from '../features/warehouses/WarehousePage.jsx'
 import { WarehousesPage } from '../features/warehouses/WarehousesPage.jsx'
+import { MovementsPage } from '../features/stock/MovementsPage.jsx'
+import { RecordMovementPage } from '../features/stock/RecordMovementPage.jsx'
+import { ReservationsPage } from '../features/stock/ReservationsPage.jsx'
+import { StockPage } from '../features/stock/StockPage.jsx'
+import { TransfersPage } from '../features/stock/TransfersPage.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 const pages = [
@@ -38,6 +43,11 @@ const pages = [
     element: <RequireAuth />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'stock', element: <StockPage /> },
+      { path: 'stock/movements', element: <MovementsPage /> },
+      { path: 'stock/transfers', element: <TransfersPage /> },
+      { path: 'stock/reservations', element: <ReservationsPage /> },
+      { path: 'stock/record/:kind', element: <RecordMovementPage /> },
       { path: 'products', element: <ProductsPage /> },
       { path: 'products/new', element: <ProductPage /> },
       { path: 'products/categories', element: <CategoriesPage /> },

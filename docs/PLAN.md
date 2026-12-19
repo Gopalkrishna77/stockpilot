@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** milestone 2 (products, suppliers, warehouses) done
-- **Next action:** milestone 3, the stock ledger
+- **Stage:** milestone 3 (stock ledger) done
+- **Next action:** milestone 4, CSV imports and sales history
 
 ## Milestones
 
@@ -48,6 +48,12 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Products, suppliers and warehouses are archived, never deleted; categories can be deleted only while unused |
 | 2026-12-19 | One preferred supplier per product, enforced by a partial unique index; choosing another moves the flag |
 | 2026-12-19 | Demo barcodes use the 20 prefix (reserved for internal numbering), so none matches a real product |
+| 2026-12-19 | Balances are kept per product and warehouse; bins are recorded on each movement but have no balance of their own (simpler, and enough for the demo) |
+| 2026-12-19 | Movements are written with plain SQL under a row lock on the balance; a database trigger refuses negative stock or over-reservation unless the warehouse allows it, as a last line of defence |
+| 2026-12-19 | Every stock request carries a browser-made key, so repeats are recorded once |
+| 2026-12-19 | Weighted average cost per product and warehouse; priced goods in move it, everything else is valued at it. Each movement stores its own cost |
+| 2026-12-19 | Transfers leave the source at once and arrive only when confirmed; cancelling returns them. Transfers are cancelled, not reversed |
+| 2026-12-19 | A ledger check (on request and nightly) compares every balance with the sum of its movements |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -61,3 +67,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 | 2026-12-19 | Specification copied; PRD, architecture and plan drafted | Nothing to test yet | Waiting for approval |
 | 2026-12-19 | Milestone 1: InvoiceGuard's foundation copied and renamed (sign-in, team, audit log, settings, email outbox, demo sandboxes, CI, accessibility tests); invoicing removed; new roles and permissions; one clean first migration; Greenleaf demo team; own ports, colours and logo | 73 back-end, 22 front-end and 5 browser tests (including accessibility in light and dark mode) passed locally | Deploy scripts are disabled until StockPilot has its own Render and Netlify services (milestone 9) |
 | 2026-12-19 | Milestone 2: categories, products (SKU, unit, barcode, standard cost), suppliers with terms (price, lead time, minimum order, multiple, preferred), warehouses with bins; screens for each; Greenleaf demo with 63 products, 9 suppliers and 2 warehouses | 84 back-end and 26 front-end tests passed locally; new browser journey and demo test passed locally; accessibility passed in dark mode locally | All 5 GitHub checks green, including every browser test and accessibility in light and dark mode. The laptop ran out of memory during the full local browser run (OneDrive was using about 3.4 GB) |
+| 2026-12-19 | Milestone 3: stock ledger with receipts, shipments, returns, counts and adjustments, reversals, transfers in transit, reservations; balances with value; ledger check; stock, movements, transfers, reservations and record screens; stock section on products; demo opening stock and activity | 96 back-end tests (including 20 simultaneous shipments of the last 10 units: exactly 10 shipped, stock never below zero), 29 front-end and 7 browser tests passed locally, including accessibility on every stock page in light and dark mode | The PC ran out of memory mid-milestone; a restart fixed it |

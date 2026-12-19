@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import {
+  Boxes,
   Building2,
   LayoutDashboard,
   LogOut,
@@ -47,9 +48,10 @@ export function RequireAuth() {
 function navigationFor(me) {
   return [
     {
-      // Products, stock, imports, forecasts, reordering and purchase orders join this list as they are built.
+      // Imports, forecasts, reordering and purchase orders join this list as they are built.
       items: [
         { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+        { to: '/stock', label: 'Stock', icon: Boxes },
         { to: '/products', label: 'Products', icon: Package },
         { to: '/suppliers', label: 'Suppliers', icon: Truck },
         { to: '/warehouses', label: 'Warehouses', icon: Warehouse },

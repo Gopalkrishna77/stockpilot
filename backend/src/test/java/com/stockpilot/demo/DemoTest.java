@@ -57,6 +57,10 @@ class DemoTest extends IntegrationTest {
 		getAs(visitor, "/api/v1/products?size=100").andExpect(jsonPath("$.totalItems").value(63));
 		getAs(visitor, "/api/v1/suppliers").andExpect(jsonPath("$.totalItems").value(9));
 		getAs(visitor, "/api/v1/warehouses").andExpect(jsonPath("$.length()").value(2));
+		getAs(visitor, "/api/v1/inventory/transfers").andExpect(jsonPath("$.length()").value(1));
+		getAs(visitor, "/api/v1/inventory/reservations").andExpect(jsonPath("$.length()").value(2));
+		getAs(visitor, "/api/v1/inventory/check").andExpect(jsonPath("$.length()").value(0));
+		getAs(visitor, "/api/v1/inventory/balances?outOfStock=true").andExpect(jsonPath("$.totalItems").value(7));
 		// Every product has exactly one preferred supplier.
 		org.assertj.core.api.Assertions.assertThat(jdbc.sql("""
 				SELECT count(*) FROM product p WHERE p.organization_id = :org

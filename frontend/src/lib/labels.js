@@ -97,6 +97,14 @@ export function describeAuditEvent({ action, details = {} }) {
       return `archived bin ${details.location} in ${details.warehouse}`
     case 'location.restored':
       return `restored bin ${details.location} in ${details.warehouse}`
+    case 'stock.adjusted':
+      return `adjusted ${details.sku} in ${details.warehouse} by ${details.change} (${(details.reason ?? '').toLowerCase()})`
+    case 'stock.reversed':
+      return `reversed a ${(details.type ?? '').toLowerCase()} of ${details.sku} in ${details.warehouse}`
+    case 'transfer.cancelled':
+      return `cancelled a transfer of ${details.quantity} ${details.sku}`
+    case 'reservation.cancelled':
+      return `cancelled the reservation ${details.reference} for ${details.sku}`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':

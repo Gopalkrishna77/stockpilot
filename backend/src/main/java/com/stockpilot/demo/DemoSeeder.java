@@ -15,6 +15,7 @@ import com.stockpilot.identity.CurrentMember;
 import com.stockpilot.identity.DemoAccounts;
 import com.stockpilot.identity.OrganizationProfile;
 import com.stockpilot.identity.Role;
+import com.stockpilot.inventory.DemoInventory;
 import com.stockpilot.warehouse.DemoWarehouses;
 
 /**
@@ -134,11 +135,13 @@ class DemoSeeder {
 	private final DemoAccounts accounts;
 	private final DemoCatalog catalog;
 	private final DemoWarehouses warehouses;
+	private final DemoInventory inventory;
 
-	DemoSeeder(DemoAccounts accounts, DemoCatalog catalog, DemoWarehouses warehouses) {
+	DemoSeeder(DemoAccounts accounts, DemoCatalog catalog, DemoWarehouses warehouses, DemoInventory inventory) {
 		this.accounts = accounts;
 		this.catalog = catalog;
 		this.warehouses = warehouses;
+		this.inventory = inventory;
 	}
 
 	/** Creates and fills a sandbox in one transaction, and returns its owner. */
@@ -160,10 +163,10 @@ class DemoSeeder {
 		CurrentMember buyer = sandbox.teammates().get("Daniel Novak");
 
 		// ---- Warehouses and bins, set up by the inventory manager ----
-		warehouses.warehouse(manager, "NORTH", "North Depot", "40 Harbor Road", "Springfield", "Northside", "10001",
+		UUID north = warehouses.warehouse(manager, "NORTH", "North Depot", "40 Harbor Road", "Springfield", "Northside", "10001",
 				"US", "A-01 Dry goods, aisle A", "A-02 Dry goods, aisle A", "B-01 Drinks, aisle B",
 				"B-02 Drinks, aisle B", "C-01 Household, aisle C", "COLD-1 Chiller", "FRZ-1 Freezer");
-		warehouses.warehouse(manager, "SOUTH", "South Depot", "915 Orchard Avenue", "Riverton", "Southside", "10077",
+		UUID south = warehouses.warehouse(manager, "SOUTH", "South Depot", "915 Orchard Avenue", "Riverton", "Southside", "10077",
 				"US", "A-01 Dry goods", "B-01 Drinks", "COLD-1 Chiller", "FRZ-1 Freezer");
 
 		// ---- Categories and products ----
@@ -197,6 +200,36 @@ class DemoSeeder {
 			catalog.terms(buyer, suppliers.get("northgate"), products.get(item.sku()), null,
 					new BigDecimal(alternative.getValue()), null, BigDecimal.ONE, BigDecimal.ONE, false);
 		}
+		// ---- Opening stock, then a few days of warehouse activity ----
+		CurrentMember operator = sandbox.teammates().get("Leo Martins");
+		for (int i = 0; i < PRODUCTS.size(); i++) {
+			Item item = PRODUCTS.get(i);
+			UUID product = products.get(item.sku());
+			BigDecimal cost = new BigDecimal(item.cost());
+			int scale = item.unit().equals("KG") ? 20 : 1;
+			inventory.receive(operator, product, north, String.valueOf((40 + (i * 37) % 160) * scale), cost,
+					"Opening stock");
+			// A few items are out of stock in the smaller depot, so the gaps show.
+			if (i % 9 != 4) {
+				inventory.receive(operator, product, south, String.valueOf((12 + (i * 23) % 70) * scale), cost,
+						"Opening stock");
+			}
+		}
+		UUID milk = products.get("DAI-001");
+		UUID water = products.get("BEV-002");
+		UUID coffee = products.get("BEV-007");
+		UUID crisps = products.get("SNK-001");
+		UUID order = inventory.reserve(operator, water, north, "30", "SO-2041 Corner Market");
+		inventory.ship(operator, water, north, "18", order, "SO-2041 Corner Market");
+		inventory.reserve(operator, crisps, north, "12", "SO-2042 Lakeside Cafe");
+		inventory.ship(operator, milk, north, "25", null, "SO-2039 Hilltop Deli");
+		inventory.ship(operator, coffee, south, "10", null, "SO-2040 Station Kiosk");
+		inventory.transfer(operator, water, north, south, "40", "TR-0007");
+		inventory.adjust(manager, milk, north, "-3", "DAMAGED", "Crushed crate found at unloading.");
+		UUID wrong = inventory.receive(operator, products.get("BAK-003"), north, "48", new BigDecimal("2.40"),
+				"GC-8812");
+		inventory.reverse(manager, wrong, "Delivery note was for the South Depot. Booked there instead.");
+		inventory.receive(operator, products.get("BAK-003"), south, "48", new BigDecimal("2.40"), "GC-8812");
 		return owner;
 	}
 
