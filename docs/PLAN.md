@@ -84,6 +84,8 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Thresholds are fixed for now (90 days excess, 8 weeks without a sale, 26 weeks of stock); settings can come later if customers ask |
 | 2026-12-19 | CSV exports carry a UTF-8 byte-order mark for spreadsheets, prefix formula-like text with an apostrophe, and are recorded in the audit log. The ledger export stops at the newest 50,000 movements |
 | 2026-12-19 | The dashboard shows what needs someone today (running short and not covered, suggestions to decide, orders to approve or late, deliveries due) for every role |
+| 2026-12-19 | Launch pass: removed InvoiceGuard's unused job endpoint settings (its CSRF exception and secret), so every state-changing request needs the CSRF token. Front-end packages have no known vulnerabilities |
+| 2026-12-19 | Each demo sandbox is about 10 MB (mostly sales history), so the public site allows 30 at once for 6 hours each, 5 per address an hour, to stay inside Neon's free 0.5 GB |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed

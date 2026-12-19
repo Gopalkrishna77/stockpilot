@@ -4,7 +4,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProp
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/** Background work (sending email, daily reminders). Tests switch it off and run jobs directly. */
+/** Background work (sending email, the nightly ledger check, demo clean-up). Tests switch it off and run jobs directly. */
 @Configuration
 @EnableScheduling
 @ConditionalOnBooleanProperty(name = "app.scheduling", matchIfMissing = true)

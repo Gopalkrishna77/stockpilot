@@ -60,6 +60,3 @@ app:
     lifetime-hours: ${APP_DEMO_LIFETIME_HOURS:24}
     max-live: ${APP_DEMO_MAX_LIVE:300}
     per-address-per-hour: ${APP_DEMO_PER_ADDRESS_PER_HOUR:10}
-  jobs:
-    # Shared with the scheduler that calls /api/v1/internal/jobs/daily. Empty switches that endpoint off.
-    secret: ${APP_JOBS_SECRET:}

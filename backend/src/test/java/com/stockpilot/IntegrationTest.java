@@ -35,7 +35,7 @@ import jakarta.servlet.http.Cookie;
  */
 @SpringBootTest(properties = { "app.web-origin=https://web.example.test", "app.version=0123456789abcdef",
 		"app.dev-mailbox=true", "app.registration-enabled=true", "app.scheduling=false",
-		"app.jobs.secret=test-job-secret", "app.forecasting.async=false" })
+		"app.forecasting.async=false" })
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public abstract class IntegrationTest {

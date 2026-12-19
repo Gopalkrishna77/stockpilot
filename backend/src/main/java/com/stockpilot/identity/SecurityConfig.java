@@ -47,8 +47,7 @@ class SecurityConfig implements WebMvcConfigurer {
 	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository) {
 		http.securityContext(c -> c.securityContextRepository(contextRepository))
 			// Double-submit cookie: the web app copies the XSRF-TOKEN cookie into the X-XSRF-TOKEN header.
-			// The daily job is called by a scheduler, not a browser; it proves itself with a signature instead.
-			.csrf(c -> c.spa().ignoringRequestMatchers("/api/v1/internal/**"))
+			.csrf(c -> c.spa())
 			.addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
 			.authorizeHttpRequests(a -> a.requestMatchers(HttpMethod.GET, "/health", "/api/v1/status", "/api/v1/dev/mailbox")
 				.permitAll()

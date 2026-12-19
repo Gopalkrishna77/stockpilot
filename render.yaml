@@ -19,9 +19,6 @@ services:
         sync: false
       - key: APP_WEB_ORIGIN
         sync: false
-      # Shared with the GitHub secret of the same name, for the daily reminder job.
-      - key: APP_JOBS_SECRET
-        sync: false
       # The public site offers sandboxes instead of sign-ups, and never sends real email.
       - key: APP_REGISTRATION_ENABLED
         value: "false"
@@ -29,3 +26,11 @@ services:
         value: "true"
       - key: APP_MAIL_PROVIDER
         value: capture
+      # Each sandbox holds about 10 MB (mostly 2½ years of weekly sales), and Neon's free
+      # plan stores 0.5 GB, so at most 30 live at once, each kept for 6 hours.
+      - key: APP_DEMO_MAX_LIVE
+        value: "30"
+      - key: APP_DEMO_LIFETIME_HOURS
+        value: "6"
+      - key: APP_DEMO_PER_ADDRESS_PER_HOUR
+        value: "5"
