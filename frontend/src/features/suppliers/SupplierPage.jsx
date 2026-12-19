@@ -24,6 +24,7 @@ import { formatMoney } from '../../lib/money.js'
 import { useOrganization, useReference } from '../../lib/reference.js'
 import { formatQuantity, quantityError, unitLabel } from '../../lib/units.js'
 import { useMe } from '../auth/session.js'
+import { LeadTimes } from '../purchasing/PurchaseOrdersPage.jsx'
 
 const optional = (max) => z.string().trim().max(max, `Use ${max} characters or fewer.`)
 
@@ -76,6 +77,21 @@ export function SupplierPage() {
           <SupplierForm key={supplier.data?.id ?? 'new'} supplier={supplier.data} reference={reference.data} />
           {supplier.data && (
             <SuppliedProducts supplier={supplier.data} currency={organization.data.profile.defaultCurrency} />
+          )}
+          {supplier.data && (
+            <>
+              <p className="mt-6 flex flex-wrap gap-4 text-sm font-medium">
+                <Link to={`/purchase-orders?status=ALL&supplier=${supplier.data.id}`} className="text-brand underline">
+                  Purchase orders with {supplier.data.name}
+                </Link>
+                {!supplier.data.archived && (
+                  <Link to={`/purchase-orders/new?supplier=${supplier.data.id}`} className="text-brand underline">
+                    New purchase order
+                  </Link>
+                )}
+              </p>
+              <LeadTimes supplierId={supplier.data.id} compact />
+            </>
           )}
         </>
       )}

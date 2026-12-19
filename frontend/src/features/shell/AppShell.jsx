@@ -10,6 +10,7 @@ import {
   Package,
   ScrollText,
   ShoppingCart,
+  ClipboardList,
   Sparkles,
   TrendingUp,
   Truck,
@@ -57,6 +58,7 @@ function navigationFor(me) {
         { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
         { to: '/stock', label: 'Stock', icon: Boxes },
         { to: '/reorder', label: 'Reorder', icon: ShoppingCart },
+        { to: '/purchase-orders', label: 'Purchase orders', icon: ClipboardList },
         { to: '/forecasts', label: 'Forecasts', icon: TrendingUp },
         { to: '/sales', label: 'Sales history', icon: LineChart },
         { to: '/imports', label: 'Imports', icon: Upload },
@@ -81,7 +83,7 @@ function AppShell({ me }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] print:block">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2"
@@ -89,11 +91,11 @@ function AppShell({ me }) {
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">
+      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block print:hidden">
         <Sidebar me={me} />
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden print:hidden">
         <Brand />
         <Button variant="ghost" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
           <Menu aria-hidden="true" className="size-5" />
@@ -103,7 +105,9 @@ function AppShell({ me }) {
 
       <main id="main" className="mx-auto w-full max-w-5xl min-w-0 px-5 py-8 sm:px-8 lg:py-10">
         {me.organization.demoExpiresAt && (
-          <DemoBanner expiresAt={me.organization.demoExpiresAt} canSeeEmails={can(me, 'MANAGE_SETTINGS')} />
+          <div className="print:hidden">
+            <DemoBanner expiresAt={me.organization.demoExpiresAt} canSeeEmails={can(me, 'MANAGE_SETTINGS')} />
+          </div>
         )}
         <Outlet />
       </main>

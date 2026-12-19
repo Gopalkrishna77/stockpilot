@@ -74,7 +74,7 @@ Replenishment uses the latest finished forecast run. For each product in each wa
 | Forecast demand | forecast over those days; each week's forecast is spread evenly over its 7 days, and the last week repeats past the 13-week horizon |
 | Safety stock | z × σ × √(days to cover ÷ 7), where σ is the backtest RMSE per week and z is the inverse normal of the service level (95% → 1.645), computed with Acklam's approximation |
 | Reorder point | forecast demand + safety stock |
-| Position | on hand + in transit + on order − reserved |
+| Position | on hand + in transit + on order − reserved, where on order is what is still due on open purchase orders, drafts included |
 | Order | none if position ≥ reorder point; otherwise reorder point + one more review period of demand − position, raised to the supplier's minimum order and rounded up to its order multiple |
 
 The extra review period of demand means an order lasts until the review after it arrives, so the same item is not ordered again every week. Quantities for units without decimals are rounded up. A per-warehouse rule can replace this with a simple **min/max** (order up to max when position falls below min) or exclude the item. Every step is stored as text with the numbers used, so a suggestion can be checked by hand later even after the forecast changes.

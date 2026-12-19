@@ -68,7 +68,14 @@ class DemoTest extends IntegrationTest {
 		getAs(visitor, "/api/v1/replenishment/runs/latest").andExpect(status().isOk())
 			.andExpect(jsonPath("$.statuses.ORDER").value(org.hamcrest.Matchers.greaterThan(0)));
 		getAs(visitor, "/api/v1/sales?size=1").andExpect(jsonPath("$.totalItems").value(org.hamcrest.Matchers.greaterThan(10000)));
-		getAs(visitor, "/api/v1/inventory/balances?outOfStock=true").andExpect(jsonPath("$.totalItems").value(7));
+		// One of the gaps in the South Depot was filled by a delivery against a purchase order.
+		getAs(visitor, "/api/v1/inventory/balances?outOfStock=true").andExpect(jsonPath("$.totalItems").value(6));
+		getAs(visitor, "/api/v1/purchase-orders?status=ALL").andExpect(jsonPath("$.totalItems").value(7));
+		getAs(visitor, "/api/v1/purchase-orders/summary").andExpect(jsonPath("$.drafts").value(1))
+			.andExpect(jsonPath("$.approved").value(1))
+			.andExpect(jsonPath("$.awaiting").value(3))
+			.andExpect(jsonPath("$.late").value(1));
+		getAs(visitor, "/api/v1/purchase-orders/lead-times").andExpect(jsonPath("$.length()").value(3));
 		// Every product has exactly one preferred supplier.
 		org.assertj.core.api.Assertions.assertThat(jdbc.sql("""
 				SELECT count(*) FROM product p WHERE p.organization_id = :org

@@ -18,6 +18,8 @@ import com.stockpilot.identity.Role;
 import com.stockpilot.forecasting.ForecastService;
 import com.stockpilot.importing.DemoSales;
 import com.stockpilot.inventory.DemoInventory;
+import com.stockpilot.purchasing.DemoPurchasing;
+import com.stockpilot.purchasing.DemoPurchasing.DemoLine;
 import com.stockpilot.warehouse.DemoWarehouses;
 
 /**
@@ -140,10 +142,12 @@ class DemoSeeder {
 	private final DemoInventory inventory;
 	private final DemoSales sales;
 	private final ForecastService forecasts;
+	private final DemoPurchasing purchasing;
 
 	DemoSeeder(DemoAccounts accounts, DemoCatalog catalog, DemoWarehouses warehouses, DemoInventory inventory,
-			DemoSales sales, ForecastService forecasts) {
+			DemoSales sales, ForecastService forecasts, DemoPurchasing purchasing) {
 		this.forecasts = forecasts;
+		this.purchasing = purchasing;
 		this.accounts = accounts;
 		this.catalog = catalog;
 		this.warehouses = warehouses;
@@ -260,6 +264,48 @@ class DemoSeeder {
 				"GC-8812");
 		inventory.reverse(manager, wrong, "Delivery note was for the South Depot. Booked there instead.");
 		inventory.receive(operator, products.get("BAK-003"), south, "48", new BigDecimal("2.40"), "GC-8812");
+
+		// ---- Purchase orders at every stage: drafted by the buyer, approved by the inventory manager ----
+		var price = (java.util.function.Function<String, BigDecimal>) sku -> new BigDecimal(
+				PRODUCTS.stream().filter(i -> i.sku().equals(sku)).findFirst().orElseThrow().cost());
+		var line = (java.util.function.BiFunction<String, String, DemoLine>) (sku, quantity) -> new DemoLine(
+				products.get(sku), quantity, price.apply(sku));
+		// Delivered in full, a day later than the dairy's usual 2 days.
+		UUID dairy = purchasing.draft(buyer, suppliers.get("meadowfield"), north, null,
+				List.of(line.apply("DAI-001", "40"), line.apply("DAI-005", "200"), line.apply("DAI-003", "20")));
+		purchasing.approve(manager, dairy);
+		purchasing.send(buyer, dairy, "Email to Tom Walsh", 3);
+		purchasing.receive(operator, dairy, "MF-30418", Map.of(milk, "40", products.get("DAI-005"), "200",
+				products.get("DAI-003"), "20"));
+		// Delivered in full, on time.
+		UUID bakery = purchasing.draft(buyer, suppliers.get("goldencrust"), south, null,
+				List.of(line.apply("BAK-001", "96"), line.apply("BAK-004", "48")));
+		purchasing.approve(manager, bakery);
+		purchasing.send(buyer, bakery, "Supplier portal", 2);
+		purchasing.receive(operator, bakery, "GC-8840", Map.of(products.get("BAK-001"), "96", products.get("BAK-004"), "48"));
+		// Part of it has arrived; the rest is still due.
+		UUID drinks = purchasing.draft(buyer, suppliers.get("riverbend"), south, "Summer stock-up.",
+				List.of(line.apply("BEV-001", "30"), line.apply("BEV-005", "40"), line.apply("BEV-002", "50")));
+		purchasing.approve(manager, drinks);
+		purchasing.send(buyer, drinks, "Email to Hannah Brooks", 4);
+		purchasing.receive(operator, drinks, "RB-55120", Map.of(products.get("BEV-001"), "30", products.get("BEV-005"), "20"));
+		// Sent 13 days ago with a 10-day lead time, and nothing has come: late.
+		UUID pantry = purchasing.draft(buyer, suppliers.get("harvest"), south, null,
+				List.of(line.apply("PAN-001", "500"), line.apply("PAN-010", "20"), line.apply("PAN-013", "100")));
+		purchasing.approve(manager, pantry);
+		purchasing.send(buyer, pantry, "Phone call with Marcus Lee", 13);
+		// On its way.
+		UUID snacks = purchasing.draft(buyer, suppliers.get("crispworks"), north, null,
+				List.of(line.apply("SNK-001", "30"), line.apply("SNK-004", "20")));
+		purchasing.approve(manager, snacks);
+		purchasing.send(buyer, snacks, "Email to Aisha Bello", 1);
+		// Approved, not sent yet.
+		UUID frozen = purchasing.draft(buyer, suppliers.get("polarpeak"), south, "Ice lollies ahead of the heat wave.",
+				List.of(line.apply("FRZ-006", "20"), line.apply("FRZ-001", "48")));
+		purchasing.approve(manager, frozen);
+		// Waiting for approval: the visitor, as the owner, can approve it.
+		purchasing.draft(buyer, suppliers.get("clearwell"), north, null,
+				List.of(line.apply("PER-001", "10"), line.apply("PER-003", "10")));
 
 		// ---- Two and a half years of weekly sales history, imported by the demand planner ----
 		sales.generate(sandbox.teammates().get("Sara Okafor"), PRODUCTS.stream().map(DemoSeeder::pattern).toList());

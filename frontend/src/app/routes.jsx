@@ -34,6 +34,9 @@ import { RecommendationPage } from '../features/reorder/RecommendationPage.jsx'
 import { ReorderPage } from '../features/reorder/ReorderPage.jsx'
 import { ReorderSettingsPage } from '../features/reorder/ReorderSettingsPage.jsx'
 import { TransfersPage } from '../features/stock/TransfersPage.jsx'
+import { PurchaseOrderFormPage } from '../features/purchasing/PurchaseOrderFormPage.jsx'
+import { PurchaseOrderPage } from '../features/purchasing/PurchaseOrderPage.jsx'
+import { PurchaseOrdersPage } from '../features/purchasing/PurchaseOrdersPage.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 const pages = [
@@ -61,6 +64,10 @@ const pages = [
       { path: 'reorder', element: <ReorderPage /> },
       { path: 'reorder/settings', element: <ReorderSettingsPage /> },
       { path: 'reorder/:id', element: <RecommendationPage /> },
+      { path: 'purchase-orders', element: <PurchaseOrdersPage /> },
+      { path: 'purchase-orders/new', element: <PurchaseOrderFormPage /> },
+      { path: 'purchase-orders/:id', element: <PurchaseOrderPage /> },
+      { path: 'purchase-orders/:id/edit', element: <PurchaseOrderFormPage /> },
       { path: 'forecasts', element: <ForecastsPage /> },
       { path: 'forecasts/series/:seriesId', element: <ForecastSeriesPage /> },
       { path: 'forecasts/:id', element: <ForecastRunPage /> },

@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** milestone 6 (replenishment) done
-- **Next action:** milestone 7, purchase orders (fill in stock on order, turn accepted suggestions into orders)
+- **Stage:** milestone 7 (purchase orders) done
+- **Next action:** milestone 8, analytics and dashboard
 
 ## Milestones
 
@@ -72,6 +72,14 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Accept, change (needs a quantity and a reason) and dismiss are audited. Buyers, demand planners and the owner can decide; inventory managers can edit rules |
 | 2026-12-19 | Stock on order is zero until purchase orders exist (milestone 7). The demo works out its first suggestions as soon as its forecast finishes |
 | 2026-12-19 | Light-mode "wait" colour darkened from #946200 to #8a5b00 so its badge text passes 4.5:1 on tinted panels too |
+| 2026-12-19 | Purchase orders go draft → approved → sent → partly received → received, or are cancelled (nothing received) or closed short (some received), each with a reason. Only drafts can be edited; an approved order can go back to draft before it is sent |
+| 2026-12-19 | Separation of duties: the person who drafted an order can't approve it, except the owner, whose self-approval is marked in the audit log. Checked on the server, not just hidden in the screen |
+| 2026-12-19 | Order numbers come from a counter per organisation with the organisation's prefix (PO-00001) and are never reused |
+| 2026-12-19 | Receiving posts a RECEIPT to the ledger at the order's price, so the average cost moves. Up to 10% over the ordered quantity is accepted; receipts are permanent and can't be reversed from the ledger |
+| 2026-12-19 | Actual lead time is the days from sending to the first delivery. On time means within the lead time the order expected (the longest of its lines' terms) |
+| 2026-12-19 | Stock on order counts every open order, drafts included, so suggestions already turned into orders aren't suggested again. Cancelling an order frees its suggestions |
+| 2026-12-19 | Accepted and changed suggestions become one draft per supplier and warehouse; a suggestion goes on one order at most and is locked once it's on one |
+| 2026-12-19 | No emails to suppliers yet: "mark as sent" records how it was sent, and the order page prints cleanly. Sending email from the app to any address typed in would need abuse limits first |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -89,3 +97,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 | 2026-12-19 | Milestone 4: CSV imports of products, opening stock and sales (templates, column suggestions, every row checked, error report as CSV, explicit skipping, duplicate detection, undo); sales history page; demo sales history | 102 back-end, 29 front-end and 9 browser tests passed locally, including accessibility on the new pages in light and dark mode | The light-mode green was darkened slightly (#166a49) after the accessibility check found a badge at 4.4:1 |
 | 2026-12-19 | Milestone 5: weekly demand, moving average, exponential smoothing, Holt-Winters and Croston (SBA), rolling-origin backtests with MAE, RMSE, WAPE and bias, Auto choice, stored runs in the background, forecasts list, run results and detail chart; demo starts with a forecast; docs/FORECASTING.md | 114 back-end (including hand-worked measures and a no-leakage test), 31 front-end and 10 browser tests passed locally, including accessibility on the forecast pages in light and dark mode; chart checked by eye in both modes | The demo's generated sales make its accuracy look better than real data would |
 | 2026-12-19 | Milestone 6: replenishment settings, rules per product and warehouse (forecast or min/max, or excluded), calculation runs with every step written out, suggestions by supplier with totals, accept, change with a reason, dismiss and undo, all audited; demo gets suggestions after its forecast | 126 back-end (including hand-worked reorder figures), 35 front-end and the browser tests, including accessibility on the reorder pages in light and dark mode | Stock on order counts as zero until purchase orders arrive in milestone 7 |
+| 2026-12-19 | Milestone 7: purchase orders with drafting, approval by someone else, sending, receipts in parts that post to the ledger at the order price, closing short and cancelling with reasons; drafts from accepted suggestions; stock on order in replenishment; lead times expected against actual; print view; demo has orders at every stage including a late one | 130 back-end, 37 front-end and the browser tests, including a full order journey and accessibility on the order pages in light and dark mode | Orders are one currency (the organisation's) and one warehouse each |

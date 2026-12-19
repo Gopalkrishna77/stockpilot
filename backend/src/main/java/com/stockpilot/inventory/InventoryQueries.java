@@ -269,7 +269,8 @@ class InventoryQueries {
 	private static final String SELECT_MOVEMENT = """
 			SELECT m.id, m.created_at, m.type, m.product_id, p.sku, p.name, p.unit, m.warehouse_id, w.code,
 			       l.code AS location_code, m.quantity, m.on_hand_after, m.unit_cost, m.reason, m.reference, m.note,
-			       u.full_name, m.reverses_id, r.id AS reversed_by
+			       u.full_name, m.reverses_id, r.id AS reversed_by,
+			       EXISTS (SELECT 1 FROM goods_receipt_line g WHERE g.movement_id = m.id) AS from_order
 			FROM inventory_movement m
 			JOIN product p ON p.id = m.product_id
 			JOIN warehouse w ON w.id = m.warehouse_id
@@ -289,7 +290,8 @@ class InventoryQueries {
 				rs.getBigDecimal("on_hand_after"), cost, quantity.multiply(cost).setScale(2, RoundingMode.HALF_UP),
 				rs.getString("reason"), rs.getString("reference"), rs.getString("note"), rs.getString("full_name"),
 				rs.getObject("reverses_id", UUID.class), reversedBy,
-				reversedBy == null && MovementType.valueOf(type).reversible() && member.can(Permission.ADJUST_STOCK));
+				reversedBy == null && !rs.getBoolean("from_order") && MovementType.valueOf(type).reversible()
+						&& member.can(Permission.ADJUST_STOCK));
 	}
 
 	private static BigDecimal value(BigDecimal onHand, BigDecimal cost) {

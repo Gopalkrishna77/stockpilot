@@ -74,13 +74,14 @@ class ReplenishmentController {
 	}
 
 	record RunView(UUID id, Instant createdAt, String createdBy, UUID forecastRunId, Instant forecastCreatedAt,
-			Map<String, Long> statuses, Map<String, Long> decisions, List<SupplierTotal> suppliers, boolean canCalculate,
-			boolean canDecide) {
+			Map<String, Long> statuses, Map<String, Long> decisions, List<SupplierTotal> suppliers, long readyToOrder,
+			long onOrders, boolean canCalculate, boolean canDecide, boolean canOrder) {
 	}
 
 	record RecommendationRow(UUID id, UUID productId, String sku, String productName, String unit, String warehouseCode,
 			String supplierName, String status, BigDecimal position, BigDecimal reorderPoint,
-			BigDecimal suggestedQuantity, BigDecimal unitPrice, String decision, BigDecimal finalQuantity) {
+			BigDecimal suggestedQuantity, BigDecimal unitPrice, String decision, BigDecimal finalQuantity,
+			UUID purchaseOrderId, String purchaseOrderNumber) {
 	}
 
 	record RecommendationView(UUID id, UUID runId, boolean latest, UUID productId, String sku, String productName,
@@ -91,7 +92,8 @@ class ReplenishmentController {
 			BigDecimal onHand, BigDecimal inTransit, BigDecimal onOrder, BigDecimal reserved, BigDecimal position,
 			BigDecimal minOrderQty, BigDecimal orderMultiple, BigDecimal unitPrice, BigDecimal rawQuantity,
 			BigDecimal suggestedQuantity, List<Map<String, Object>> steps, String decision, BigDecimal finalQuantity,
-			String decisionReason, String decidedBy, Instant decidedAt, UUID forecastSeriesId, boolean canDecide) {
+			String decisionReason, String decidedBy, Instant decidedAt, UUID forecastSeriesId, UUID purchaseOrderId,
+			String purchaseOrderNumber, boolean canDecide) {
 	}
 
 	private final ReplenishmentService service;
@@ -180,6 +182,8 @@ class ReplenishmentController {
 				JOIN product p ON p.id = r.product_id
 				JOIN warehouse w ON w.id = r.warehouse_id
 				LEFT JOIN supplier s ON s.id = r.supplier_id
+				LEFT JOIN purchase_order_line pl ON pl.recommendation_id = r.id
+				LEFT JOIN purchase_order po ON po.id = pl.purchase_order_id
 				WHERE r.run_id = :run AND (:status = 'ALL' OR r.status = :status)
 				  AND (CAST(:supplier AS uuid) IS NULL OR r.supplier_id = :supplier)
 				  AND (CAST(:warehouse AS uuid) IS NULL OR r.warehouse_id = :warehouse)
@@ -195,7 +199,8 @@ class ReplenishmentController {
 			.single();
 		List<RecommendationRow> items = jdbc.sql("""
 				SELECT r.id, r.product_id, p.sku, p.name, p.unit, w.code, s.name AS supplier, r.status, r.position,
-				       r.reorder_point, r.suggested_quantity, r.unit_price, r.decision, r.final_quantity
+				       r.reorder_point, r.suggested_quantity, r.unit_price, r.decision, r.final_quantity, po.id AS po_id,
+				       po.number AS po_number
 				""" + where + " ORDER BY s.name NULLS LAST, lower(p.sku), w.code LIMIT :limit OFFSET :offset")
 			.param("run", id)
 			.param("status", status)
@@ -208,7 +213,8 @@ class ReplenishmentController {
 					rs.getString("sku"), rs.getString("name"), rs.getString("unit"), rs.getString("code"),
 					rs.getString("supplier"), rs.getString("status"), rs.getBigDecimal("position"),
 					rs.getBigDecimal("reorder_point"), rs.getBigDecimal("suggested_quantity"),
-					rs.getBigDecimal("unit_price"), rs.getString("decision"), rs.getBigDecimal("final_quantity")))
+					rs.getBigDecimal("unit_price"), rs.getString("decision"), rs.getBigDecimal("final_quantity"),
+					rs.getObject("po_id", UUID.class), rs.getString("po_number")))
 			.list();
 		return new PageResponse<>(items, Math.max(page, 0), limit, total, (int) ((total + limit - 1) / limit));
 	}
@@ -217,7 +223,7 @@ class ReplenishmentController {
 	RecommendationView recommendation(CurrentMember member, @PathVariable UUID id) {
 		Map<String, Object> r = jdbc.sql("""
 				SELECT r.*, p.sku, p.name AS product_name, p.unit, w.code, w.name AS warehouse_name, s.name AS supplier_name,
-				       u.full_name AS decided_by_name, rr.forecast_run_id,
+				       u.full_name AS decided_by_name, rr.forecast_run_id, po.id AS po_id, po.number AS po_number,
 				       r.run_id = (SELECT id FROM replenishment_run WHERE organization_id = :org ORDER BY created_at DESC LIMIT 1) AS latest
 				FROM reorder_recommendation r
 				JOIN replenishment_run rr ON rr.id = r.run_id
@@ -225,6 +231,8 @@ class ReplenishmentController {
 				JOIN warehouse w ON w.id = r.warehouse_id
 				LEFT JOIN supplier s ON s.id = r.supplier_id
 				LEFT JOIN app_user u ON u.id = r.decided_by
+				LEFT JOIN purchase_order_line pl ON pl.recommendation_id = r.id
+				LEFT JOIN purchase_order po ON po.id = pl.purchase_order_id
 				WHERE r.id = :id AND r.organization_id = :org
 				""")
 			.param("id", id)
@@ -260,7 +268,8 @@ class ReplenishmentController {
 				}), (String) r.get("decision"), (BigDecimal) r.get("final_quantity"), (String) r.get("decision_reason"),
 				(String) r.get("decided_by_name"),
 				r.get("decided_at") == null ? null : ((java.sql.Timestamp) r.get("decided_at")).toInstant(), series,
-				latest && member.can(Permission.OVERRIDE_RECOMMENDATIONS));
+				(UUID) r.get("po_id"), (String) r.get("po_number"),
+				latest && r.get("po_id") == null && member.can(Permission.OVERRIDE_RECOMMENDATIONS));
 	}
 
 	@PostMapping("/api/v1/replenishment/recommendations/{id}/decision")
@@ -311,11 +320,18 @@ class ReplenishmentController {
 			.query((rs, n) -> new SupplierTotal(rs.getObject(1, UUID.class), rs.getString(2), rs.getLong(3),
 					rs.getBigDecimal(4).setScale(2, RoundingMode.HALF_UP)))
 			.list();
+		Map<String, Object> ordering = jdbc.sql("""
+				SELECT count(*) FILTER (WHERE l.id IS NULL AND r.decision IN ('ACCEPTED', 'OVERRIDDEN')
+				                          AND r.final_quantity > 0 AND r.supplier_id IS NOT NULL) AS ready,
+				       count(l.id) AS on_orders
+				FROM reorder_recommendation r LEFT JOIN purchase_order_line l ON l.recommendation_id = r.id
+				WHERE r.run_id = :id AND r.status = 'ORDER'
+				""").param("id", id).query().singleRow();
 		return new RunView(id, ((java.sql.Timestamp) run.get("created_at")).toInstant(), (String) run.get("full_name"),
 				(UUID) run.get("forecast_run_id"),
 				run.get("forecast_created_at") == null ? null : ((java.sql.Timestamp) run.get("forecast_created_at")).toInstant(),
-				statuses, decisions, suppliers,
+				statuses, decisions, suppliers, (Long) ordering.get("ready"), (Long) ordering.get("on_orders"),
 				member.can(Permission.EDIT_REPLENISHMENT_POLICIES) || member.can(Permission.OVERRIDE_RECOMMENDATIONS),
-				member.can(Permission.OVERRIDE_RECOMMENDATIONS));
+				member.can(Permission.OVERRIDE_RECOMMENDATIONS), member.can(Permission.EDIT_PURCHASE_ORDERS));
 	}
 }

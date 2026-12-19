@@ -2,7 +2,7 @@
 
 Inventory, demand forecasting and reordering for wholesalers, distributors and retailers. It keeps a traceable stock ledger, imports sales history, forecasts weekly demand and recommends what to order, showing its arithmetic.
 
-**Status: milestone 6 of 9.** Sign-in, teams and roles, the audit log, the demo sandbox, products, suppliers, warehouses, a full stock ledger, CSV imports and sales history, demand forecasting (four methods, tested on weeks they never saw, with an automatic choice) and reorder suggestions that show their working and record every decision work. Purchase orders come next. See [the plan](docs/PLAN.md).
+**Status: milestone 7 of 9.** Sign-in, teams and roles, the audit log, the demo sandbox, products, suppliers, warehouses, a full stock ledger, CSV imports and sales history, demand forecasting (four methods, tested on weeks they never saw, with an automatic choice), reorder suggestions that show their working and record every decision, and purchase orders (approved by someone else, received in parts, with lead times tracked) work. Analytics and the dashboard come next. See [the plan](docs/PLAN.md).
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, React 19 (JavaScript), Vite, Tailwind CSS
 

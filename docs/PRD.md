@@ -129,7 +129,8 @@ Each recommendation stores the inputs it used, and the screen shows the sum line
 | Same sale in two different files | Detected by source + external reference, or by date + SKU + warehouse + quantity when there is no reference; shown as a duplicate for the user to decide |
 | Stock count finds a difference | Adjustment movement with a reason code; needs inventory manager or above |
 | Supplier changes lead time | Applies to new recommendations; old ones keep the value they used |
-| Purchase order over-received | Allowed up to 10% with a warning; more needs the order to be edited |
+| Purchase order over-received | Allowed up to 10% with a warning; more needs a new order (sent orders can't be edited) |
+| Receipt against a purchase order booked wrongly | Can't be reversed; corrected with a stock adjustment, so the order's received quantities stay true |
 | Product made inactive | Stays in history and reports; can't be used in new orders or movements |
 
 ## 8. Other requirements

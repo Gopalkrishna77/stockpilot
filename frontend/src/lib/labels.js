@@ -126,6 +126,22 @@ export function describeAuditEvent({ action, details = {} }) {
       return `changed the reorder rule for ${details.sku} in ${details.warehouse}`
     case 'replenishment.policy_removed':
       return `set ${details.sku} in ${details.warehouse} back to the reorder defaults`
+    case 'purchase_order.created':
+      return `drafted purchase order ${details.number} (${details.lines} ${details.lines === 1 ? 'line' : 'lines'}${details.from ? `, from ${details.from}` : ''})`
+    case 'purchase_order.updated':
+      return `changed draft purchase order ${details.number}`
+    case 'purchase_order.approved':
+      return `approved purchase order ${details.number}${details.ownOrder ? ' (their own, as the owner)' : ''}`
+    case 'purchase_order.reopened':
+      return `moved purchase order ${details.number} back to draft`
+    case 'purchase_order.sent':
+      return `marked purchase order ${details.number} as sent${details.via ? ` (${details.via})` : ''}`
+    case 'purchase_order.received':
+      return `received ${details.received} against ${details.number}${details.complete ? ', completing it' : ''}`
+    case 'purchase_order.cancelled':
+      return `cancelled purchase order ${details.number}: ${details.reason}`
+    case 'purchase_order.closed':
+      return `closed purchase order ${details.number} short: ${details.reason}`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':

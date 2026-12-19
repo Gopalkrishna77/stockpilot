@@ -156,6 +156,15 @@ class InventoryService {
 		if ((Boolean) original.get("reversed")) {
 			throw ApiException.conflict("already_reversed", "This movement has already been reversed.");
 		}
+		String order = jdbc.sql("""
+				SELECT o.number FROM goods_receipt_line gl
+				JOIN purchase_order_line l ON l.id = gl.line_id JOIN purchase_order o ON o.id = l.purchase_order_id
+				WHERE gl.movement_id = :id
+				""").param("id", movementId).query(String.class).optional().orElse(null);
+		if (order != null) {
+			throw ApiException.conflict("from_purchase_order", "This was received against purchase order " + order
+					+ ", so it can't be reversed. Record an adjustment to correct the stock.");
+		}
 		UUID productId = (UUID) original.get("product_id");
 		UUID warehouseId = (UUID) original.get("warehouse_id");
 		BigDecimal quantity = ((BigDecimal) original.get("quantity")).negate();

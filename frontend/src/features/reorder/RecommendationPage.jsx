@@ -72,6 +72,11 @@ function Detail({ r, currency }) {
         </Alert>
       )}
       {r.note && <Alert className="mb-6">{r.note}</Alert>}
+      {r.purchaseOrderNumber && (
+        <Alert tone="success" className="mb-6">
+          On purchase order <Link to={`/purchase-orders/${r.purchaseOrderId}`}>{r.purchaseOrderNumber}</Link>.
+        </Alert>
+      )}
 
       {r.status === 'ORDER' && (
         <div className="mb-6 rounded-xl border border-line bg-surface px-5 py-4">
@@ -176,9 +181,11 @@ function Decision({ r }) {
       )}
       {!r.canDecide ? (
         <p className="text-sm text-ink-soft">
-          {r.latest
-            ? 'Buyers, demand planners and the owner can decide on suggestions.'
-            : 'This calculation has been replaced.'}
+          {r.purchaseOrderNumber
+            ? `This suggestion is on purchase order ${r.purchaseOrderNumber}. Change the order instead.`
+            : r.latest
+              ? 'Buyers, demand planners and the owner can decide on suggestions.'
+              : 'This calculation has been replaced.'}
         </p>
       ) : changing ? (
         <form onSubmit={change} noValidate className="grid gap-4 sm:grid-cols-2">

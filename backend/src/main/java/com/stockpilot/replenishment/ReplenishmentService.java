@@ -321,11 +321,21 @@ public class ReplenishmentService {
 	}
 
 	/**
-	 * Goods already ordered from suppliers but not yet received. Purchase orders arrive in
-	 * milestone 7; until then nothing is on order.
+	 * Goods ordered from suppliers but not yet received, on every open purchase order. Drafts
+	 * count too, so suggestions already turned into orders are not suggested again.
 	 */
 	Map<String, BigDecimal> onOrder(UUID organizationId) {
-		return Map.of();
+		Map<String, BigDecimal> onOrder = new HashMap<>();
+		jdbc.sql("""
+				SELECT l.product_id, o.warehouse_id, sum(greatest(l.quantity - l.received_quantity, 0))
+				FROM purchase_order_line l JOIN purchase_order o ON o.id = l.purchase_order_id
+				WHERE o.organization_id = :org AND o.status IN ('DRAFT', 'APPROVED', 'SENT', 'PARTLY_RECEIVED')
+				GROUP BY l.product_id, o.warehouse_id
+				""")
+			.param("org", organizationId)
+			.query((rs, n) -> onOrder.put(rs.getObject(1, UUID.class) + "|" + rs.getObject(2, UUID.class), rs.getBigDecimal(3)))
+			.list();
+		return onOrder;
 	}
 
 	// ---- Deciding ----
@@ -353,6 +363,14 @@ public class ReplenishmentService {
 		if (!r.get("run_id").equals(r.get("latest"))) {
 			throw ApiException.conflict("superseded",
 					"A newer calculation has replaced this one. Decide on the latest suggestions instead.");
+		}
+		String order = jdbc.sql("""
+				SELECT o.number FROM purchase_order_line l JOIN purchase_order o ON o.id = l.purchase_order_id
+				WHERE l.recommendation_id = :id
+				""").param("id", id).query(String.class).optional().orElse(null);
+		if (order != null) {
+			throw ApiException.conflict("on_order",
+					"This suggestion is on purchase order " + order + ". Change the order instead.");
 		}
 		String clean = reason == null || reason.isBlank() ? null : reason.strip();
 		BigDecimal suggested = (BigDecimal) r.get("suggested_quantity");

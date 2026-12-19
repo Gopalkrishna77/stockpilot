@@ -97,6 +97,13 @@ function RunView({ run, currency }) {
       api(`/api/v1/replenishment/recommendations/${id}/decision`, { method: 'POST', body: { decision: 'ACCEPTED' } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reorder'] }),
   })
+  const createOrders = useMutation({
+    mutationFn: () => api('/api/v1/purchase-orders/from-recommendations', { method: 'POST', body: { runId: run.id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['reorder'] })
+      queryClient.invalidateQueries({ queryKey: ['purchase-orders'] })
+    },
+  })
   const toOrder = run.statuses.ORDER ?? 0
   const decided = toOrder - (run.decisions.PENDING ?? 0)
   const cannot = (run.statuses.NO_FORECAST ?? 0) + (run.statuses.NO_SUPPLIER ?? 0)
@@ -128,6 +135,37 @@ function RunView({ run, currency }) {
           <dd className="text-sm text-ink-soft">No forecast or no preferred supplier</dd>
         </div>
       </dl>
+
+      {run.canOrder && (run.readyToOrder > 0 || createOrders.isSuccess) && (
+        <Card
+          title="Ready to order"
+          description="Accepted and changed suggestions become draft purchase orders, one for each supplier and warehouse."
+          className="mb-6"
+        >
+          {createOrders.isError && (
+            <Alert tone="error" className="mb-3">
+              {createOrders.error.message}
+            </Alert>
+          )}
+          {createOrders.isSuccess && (
+            <Alert tone="success" className="mb-3">
+              Drafted{' '}
+              {createOrders.data.orders.map((o, i) => (
+                <span key={o.id}>
+                  {i > 0 && ', '}
+                  <Link to={`/purchase-orders/${o.id}`}>{o.number}</Link> ({o.supplierName}, {o.warehouseCode})
+                </span>
+              ))}
+              . Each needs approval before it is sent.
+            </Alert>
+          )}
+          {run.readyToOrder > 0 && (
+            <Button loading={createOrders.isPending} onClick={() => createOrders.mutate()}>
+              Create draft orders for {run.readyToOrder} {run.readyToOrder === 1 ? 'suggestion' : 'suggestions'}
+            </Button>
+          )}
+        </Card>
+      )}
 
       {run.suppliers.length > 0 && (
         <Card
@@ -282,7 +320,17 @@ function RunView({ run, currency }) {
                               Accept
                             </Button>
                           ) : (
-                            <Badge tone={DECISIONS[r.decision].tone}>{DECISIONS[r.decision].label}</Badge>
+                            <span className="inline-flex flex-col items-start gap-1">
+                              <Badge tone={DECISIONS[r.decision].tone}>{DECISIONS[r.decision].label}</Badge>
+                              {r.purchaseOrderNumber && (
+                                <Link
+                                  to={`/purchase-orders/${r.purchaseOrderId}`}
+                                  className="font-mono text-xs text-brand underline"
+                                >
+                                  {r.purchaseOrderNumber}
+                                </Link>
+                              )}
+                            </span>
                           ))}
                       </td>
                     </tr>
