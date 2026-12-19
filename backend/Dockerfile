@@ -29,5 +29,7 @@ RUN DB_URL=jdbc:postgresql://127.0.0.1:1/none DB_USERNAME=none DB_PASSWORD=none 
       -jar stockpilot-api.jar
 
 ENV SPRING_PROFILES_ACTIVE=prod
+# Render sets PORT itself; 8080 is for running the image anywhere else.
+ENV PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-jar", "stockpilot-api.jar"]
