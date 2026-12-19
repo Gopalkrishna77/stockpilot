@@ -30,7 +30,15 @@ for (const colorScheme of ['light', 'dark']) {
       if (runs[0]?.status !== 'DONE') await page.waitForTimeout(1000)
     }
     const series = await (await page.request.get(`/api/v1/forecasts/${runs[0].id}/series?q=FRZ-001`)).json()
+    let latest = null
+    for (let i = 0; i < 60 && !latest; i++) {
+      const response = await page.request.get('/api/v1/replenishment/runs/latest')
+      if (response.status() === 200) latest = await response.json()
+      else await page.waitForTimeout(1000)
+    }
+    const suggestions = await (await page.request.get(`/api/v1/replenishment/runs/${latest.id}/recommendations`)).json()
     const details = [
+      `/reorder/${suggestions.items[0].id}`,
       `/forecasts/${runs[0].id}`,
       `/forecasts/series/${series.items[0].id}`,
       `/imports/${imports[0].id}`,

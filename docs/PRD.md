@@ -99,9 +99,9 @@ Every formula is shown in the app and in `docs/FORECASTING.md`, with its limitat
 
 **Replenishment** (per product and warehouse)
 - Lead-time demand = forecast demand over (lead time + review period)
-- Safety stock = z × σ × √(lead time + review period), where σ is the backtest RMSE per week and z comes from the service level (for example, 95% gives 1.65)
+- Safety stock = z × σ × √((lead time + review period in days) ÷ 7), where σ is the backtest RMSE per week and z comes from the service level (for example, 95% gives 1.65)
 - Reorder point = lead-time demand + safety stock
-- Position = on hand + on order − reserved
+- Position = on hand + in transit (transfers in) + on order − reserved
 - Suggested quantity = 0 if position is above the reorder point. Otherwise the order brings the position back up to the reorder point plus one review period of demand, raised to at least the MOQ and rounded up to the order multiple.
 
 Each recommendation stores the inputs it used, and the screen shows the sum line by line. An override keeps the original figures, the new quantity, the reason and who made it.

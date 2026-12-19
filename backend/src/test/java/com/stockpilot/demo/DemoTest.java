@@ -65,6 +65,8 @@ class DemoTest extends IntegrationTest {
 			.andExpect(jsonPath("$[0].rowCount").value(org.hamcrest.Matchers.greaterThan(10000)));
 		getAs(visitor, "/api/v1/forecasts").andExpect(jsonPath("$[0].status").value("DONE"))
 			.andExpect(jsonPath("$[0].methods[*].method").value(org.hamcrest.Matchers.hasItem("HOLT_WINTERS")));
+		getAs(visitor, "/api/v1/replenishment/runs/latest").andExpect(status().isOk())
+			.andExpect(jsonPath("$.statuses.ORDER").value(org.hamcrest.Matchers.greaterThan(0)));
 		getAs(visitor, "/api/v1/sales?size=1").andExpect(jsonPath("$.totalItems").value(org.hamcrest.Matchers.greaterThan(10000)));
 		getAs(visitor, "/api/v1/inventory/balances?outOfStock=true").andExpect(jsonPath("$.totalItems").value(7));
 		// Every product has exactly one preferred supplier.

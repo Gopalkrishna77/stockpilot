@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** milestone 5 (forecasting) done
-- **Next action:** milestone 6, replenishment
+- **Stage:** milestone 6 (replenishment) done
+- **Next action:** milestone 7, purchase orders (fill in stock on order, turn accepted suggestions into orders)
 
 ## Milestones
 
@@ -65,6 +65,13 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Forecast runs work on one background thread, one run per organisation; the screen polls. Runs interrupted by a restart are marked failed at start-up. Tests run them inline |
 | 2026-12-19 | The forecast range is ± 1.28 × backtest RMSE (about 80% if errors are normal); the same RMSE will be σ for safety stock |
 | 2026-12-19 | The forecast chart: actual (blue) and forecast (orange) on one axis, the range as a 12% wash, a dashed "Now" reference line, crosshair tooltip and table view. The pair was validated for both StockPilot surfaces; light orange is 2.88:1 against white, so the legend and table view carry it |
+| 2026-12-19 | Replenishment is a periodic review: order when position falls below the reorder point (demand over lead time + review period, plus safety stock), up to the reorder point plus one more review period of demand, then the supplier's minimum and multiple. Rules are in docs/FORECASTING.md section 6 |
+| 2026-12-19 | z comes from the inverse normal (Acklam's approximation), so any service level from 50% to 99.9% works, not just a fixed table. Defaults: 95% and a 7-day review, set for the organisation |
+| 2026-12-19 | A rule per product and warehouse can change the service level or review period, switch to min/max, or exclude the item |
+| 2026-12-19 | Each calculation is stored as a run with every step written out, so a suggestion can be checked later even after the forecast changes. Only the latest run can be decided on; older ones are read-only |
+| 2026-12-19 | Accept, change (needs a quantity and a reason) and dismiss are audited. Buyers, demand planners and the owner can decide; inventory managers can edit rules |
+| 2026-12-19 | Stock on order is zero until purchase orders exist (milestone 7). The demo works out its first suggestions as soon as its forecast finishes |
+| 2026-12-19 | Light-mode "wait" colour darkened from #946200 to #8a5b00 so its badge text passes 4.5:1 on tinted panels too |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -81,3 +88,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 | 2026-12-19 | Milestone 3: stock ledger with receipts, shipments, returns, counts and adjustments, reversals, transfers in transit, reservations; balances with value; ledger check; stock, movements, transfers, reservations and record screens; stock section on products; demo opening stock and activity | 96 back-end tests (including 20 simultaneous shipments of the last 10 units: exactly 10 shipped, stock never below zero), 29 front-end and 7 browser tests passed locally, including accessibility on every stock page in light and dark mode | The PC ran out of memory mid-milestone; a restart fixed it |
 | 2026-12-19 | Milestone 4: CSV imports of products, opening stock and sales (templates, column suggestions, every row checked, error report as CSV, explicit skipping, duplicate detection, undo); sales history page; demo sales history | 102 back-end, 29 front-end and 9 browser tests passed locally, including accessibility on the new pages in light and dark mode | The light-mode green was darkened slightly (#166a49) after the accessibility check found a badge at 4.4:1 |
 | 2026-12-19 | Milestone 5: weekly demand, moving average, exponential smoothing, Holt-Winters and Croston (SBA), rolling-origin backtests with MAE, RMSE, WAPE and bias, Auto choice, stored runs in the background, forecasts list, run results and detail chart; demo starts with a forecast; docs/FORECASTING.md | 114 back-end (including hand-worked measures and a no-leakage test), 31 front-end and 10 browser tests passed locally, including accessibility on the forecast pages in light and dark mode; chart checked by eye in both modes | The demo's generated sales make its accuracy look better than real data would |
+| 2026-12-19 | Milestone 6: replenishment settings, rules per product and warehouse (forecast or min/max, or excluded), calculation runs with every step written out, suggestions by supplier with totals, accept, change with a reason, dismiss and undo, all audited; demo gets suggestions after its forecast | 126 back-end (including hand-worked reorder figures), 35 front-end and the browser tests, including accessibility on the reorder pages in light and dark mode | Stock on order counts as zero until purchase orders arrive in milestone 7 |

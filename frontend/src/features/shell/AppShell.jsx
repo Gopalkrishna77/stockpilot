@@ -9,6 +9,7 @@ import {
   Menu,
   Package,
   ScrollText,
+  ShoppingCart,
   Sparkles,
   TrendingUp,
   Truck,
@@ -51,10 +52,11 @@ export function RequireAuth() {
 function navigationFor(me) {
   return [
     {
-      // Reordering and purchase orders join this list as they are built.
+      // Purchase orders join this list in milestone 7.
       items: [
         { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
         { to: '/stock', label: 'Stock', icon: Boxes },
+        { to: '/reorder', label: 'Reorder', icon: ShoppingCart },
         { to: '/forecasts', label: 'Forecasts', icon: TrendingUp },
         { to: '/sales', label: 'Sales history', icon: LineChart },
         { to: '/imports', label: 'Imports', icon: Upload },

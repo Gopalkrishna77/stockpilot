@@ -30,6 +30,9 @@ import { SalesPage } from '../features/sales/SalesPage.jsx'
 import { ForecastRunPage } from '../features/forecasts/ForecastRunPage.jsx'
 import { ForecastSeriesPage } from '../features/forecasts/ForecastSeriesPage.jsx'
 import { ForecastsPage } from '../features/forecasts/ForecastsPage.jsx'
+import { RecommendationPage } from '../features/reorder/RecommendationPage.jsx'
+import { ReorderPage } from '../features/reorder/ReorderPage.jsx'
+import { ReorderSettingsPage } from '../features/reorder/ReorderSettingsPage.jsx'
 import { TransfersPage } from '../features/stock/TransfersPage.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
@@ -55,6 +58,9 @@ const pages = [
       { path: 'stock/transfers', element: <TransfersPage /> },
       { path: 'stock/reservations', element: <ReservationsPage /> },
       { path: 'stock/record/:kind', element: <RecordMovementPage /> },
+      { path: 'reorder', element: <ReorderPage /> },
+      { path: 'reorder/settings', element: <ReorderSettingsPage /> },
+      { path: 'reorder/:id', element: <RecommendationPage /> },
       { path: 'forecasts', element: <ForecastsPage /> },
       { path: 'forecasts/series/:seriesId', element: <ForecastSeriesPage /> },
       { path: 'forecasts/:id', element: <ForecastRunPage /> },

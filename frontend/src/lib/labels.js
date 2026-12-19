@@ -111,6 +111,21 @@ export function describeAuditEvent({ action, details = {} }) {
       return `undid the import of ${details.file}`
     case 'forecast.started':
       return `started a forecast (${details.method === 'AUTO' ? 'auto' : details.method?.toLowerCase().replaceAll('_', ' ')}, ${details.horizonWeeks} weeks ahead)`
+    case 'replenishment.calculated':
+      return `worked out order suggestions (${details.toOrder} to order of ${details.items})`
+    case 'replenishment.decided': {
+      const what = { ACCEPTED: 'accepted', OVERRIDDEN: 'changed', DISMISSED: 'dismissed', PENDING: 'reopened' }[
+        details.decision
+      ]
+      const qty = details.decision === 'OVERRIDDEN' ? ` to ${details.quantity} (suggested ${details.suggested})` : ''
+      return `${what} the suggestion for ${details.sku} in ${details.warehouse}${qty}${details.reason ? `: ${details.reason}` : ''}`
+    }
+    case 'replenishment.settings_changed':
+      return `changed the reorder defaults to ${Number(details.serviceLevel) * 100}% service, ${details.reviewPeriodDays}-day review`
+    case 'replenishment.policy_changed':
+      return `changed the reorder rule for ${details.sku} in ${details.warehouse}`
+    case 'replenishment.policy_removed':
+      return `set ${details.sku} in ${details.warehouse} back to the reorder defaults`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':

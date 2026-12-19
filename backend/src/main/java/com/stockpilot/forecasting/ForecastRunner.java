@@ -45,9 +45,12 @@ class ForecastRunner {
 	private final NamedParameterJdbcTemplate batch;
 	private final TransactionTemplate transactions;
 	private final JsonMapper json;
+	private final org.springframework.context.ApplicationEventPublisher events;
 
 	ForecastRunner(JdbcClient jdbc, NamedParameterJdbcTemplate batch,
-			org.springframework.transaction.PlatformTransactionManager transactionManager, JsonMapper json) {
+			org.springframework.transaction.PlatformTransactionManager transactionManager, JsonMapper json,
+			org.springframework.context.ApplicationEventPublisher events) {
+		this.events = events;
 		this.jdbc = jdbc;
 		this.batch = batch;
 		// Always a fresh transaction: a run may start straight after another transaction commits,
@@ -129,6 +132,16 @@ class ForecastRunner {
 			transactions.executeWithoutResult(s -> jdbc.sql("""
 					UPDATE forecast_run SET status = 'DONE', finished_at = now() WHERE id = :id
 					""").param("id", runId).update());
+			UUID startedBy = jdbc.sql("SELECT created_by FROM forecast_run WHERE id = :id").param("id", runId)
+				.query(UUID.class)
+				.single();
+			try {
+				events.publishEvent(new ForecastFinished(org, runId, startedBy));
+			}
+			catch (RuntimeException ex) {
+				// The forecast itself is saved; a listener failing must not mark it as failed.
+				log.warn("A listener failed after forecast run {}", runId, ex);
+			}
 		}
 		catch (RuntimeException ex) {
 			log.error("Forecast run {} failed", runId, ex);

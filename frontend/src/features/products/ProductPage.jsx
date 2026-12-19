@@ -24,6 +24,7 @@ import { formatMoney } from '../../lib/money.js'
 import { useOrganization } from '../../lib/reference.js'
 import { formatQuantity, UNITS, unitLabel } from '../../lib/units.js'
 import { can, useMe } from '../auth/session.js'
+import { ReorderRulesCard } from '../reorder/ReorderRulesCard.jsx'
 import { ProductStockCard } from '../stock/ProductStockCard.jsx'
 import { useCategories } from './categories.js'
 
@@ -259,6 +260,7 @@ function ProductForm({ product, categories, currency }) {
       </Card>
       {product && <ProductStockCard productId={product.id} currency={currency} />}
       {product && <Suppliers product={product} currency={currency} />}
+      {product && <ReorderRulesCard product={product} />}
     </>
   )
 }

@@ -64,7 +64,22 @@ WAPE and bias are not defined when nothing was sold in the tested weeks.
 
 The forecast range shown is forecast ± 1.28 × RMSE, floored at zero. It is roughly an 80% range if errors are normal and steady over time, which is an assumption: treat it as a guide. The same RMSE is the σ used for safety stock in replenishment.
 
-## 6. Limitations
+## 6. From forecast to reorder suggestion
+
+Replenishment uses the latest finished forecast run. For each product in each warehouse:
+
+| Step | Rule |
+| --- | --- |
+| Days to cover | supplier lead time (the preferred supplier's, or the product's own if set) + review period (default 7 days) |
+| Forecast demand | forecast over those days; each week's forecast is spread evenly over its 7 days, and the last week repeats past the 13-week horizon |
+| Safety stock | z × σ × √(days to cover ÷ 7), where σ is the backtest RMSE per week and z is the inverse normal of the service level (95% → 1.645), computed with Acklam's approximation |
+| Reorder point | forecast demand + safety stock |
+| Position | on hand + in transit + on order − reserved |
+| Order | none if position ≥ reorder point; otherwise reorder point + one more review period of demand − position, raised to the supplier's minimum order and rounded up to its order multiple |
+
+The extra review period of demand means an order lasts until the review after it arrives, so the same item is not ordered again every week. Quantities for units without decimals are rounded up. A per-warehouse rule can replace this with a simple **min/max** (order up to max when position falls below min) or exclude the item. Every step is stored as text with the numbers used, so a suggestion can be checked by hand later even after the forecast changes.
+
+## 7. Limitations
 
 - **Weekly only.** Daily patterns (weekday versus weekend) are not modelled.
 - **No promotions, prices, holidays that move date, or stock-outs.** A week where the item was out of stock shows low sales, which understates demand.
