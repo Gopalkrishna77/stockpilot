@@ -37,6 +37,7 @@ import { TransfersPage } from '../features/stock/TransfersPage.jsx'
 import { PurchaseOrderFormPage } from '../features/purchasing/PurchaseOrderFormPage.jsx'
 import { PurchaseOrderPage } from '../features/purchasing/PurchaseOrderPage.jsx'
 import { PurchaseOrdersPage } from '../features/purchasing/PurchaseOrdersPage.jsx'
+import { AnalyticsPage } from '../features/analytics/AnalyticsPage.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 const pages = [
@@ -68,6 +69,7 @@ const pages = [
       { path: 'purchase-orders/new', element: <PurchaseOrderFormPage /> },
       { path: 'purchase-orders/:id', element: <PurchaseOrderPage /> },
       { path: 'purchase-orders/:id/edit', element: <PurchaseOrderFormPage /> },
+      { path: 'analytics', element: <AnalyticsPage /> },
       { path: 'forecasts', element: <ForecastsPage /> },
       { path: 'forecasts/series/:seriesId', element: <ForecastSeriesPage /> },
       { path: 'forecasts/:id', element: <ForecastRunPage /> },

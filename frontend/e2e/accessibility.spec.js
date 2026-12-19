@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 
 const PAGES = [
   '/',
+  '/analytics',
   '/reorder',
   '/reorder/settings',
   '/purchase-orders',

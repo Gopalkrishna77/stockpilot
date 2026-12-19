@@ -4,8 +4,8 @@ Update this file at the end of every session. It is the place to resume from.
 
 ## Now
 
-- **Stage:** milestone 7 (purchase orders) done
-- **Next action:** milestone 8, analytics and dashboard
+- **Stage:** milestone 8 (analytics and dashboard) done
+- **Next action:** milestone 9, launch (deployment, security and accessibility pass, restore test, case study, portfolio entry)
 
 ## Milestones
 
@@ -80,6 +80,10 @@ Each feature follows the same order: migration → back end → tests → screen
 | 2026-12-19 | Stock on order counts every open order, drafts included, so suggestions already turned into orders aren't suggested again. Cancelling an order frees its suggestions |
 | 2026-12-19 | Accepted and changed suggestions become one draft per supplier and warehouse; a suggestion goes on one order at most and is locked once it's on one |
 | 2026-12-19 | No emails to suppliers yet: "mark as sent" records how it was sent, and the order page prints cleanly. Sending email from the app to any address typed in would need abuse limits first |
+| 2026-12-19 | Analytics are computed on request from the ledger balances, the latest forecast and open orders, not stored: at this size one query per page is fast, and figures are never stale. Rules are in docs/FORECASTING.md section 7 |
+| 2026-12-19 | Thresholds are fixed for now (90 days excess, 8 weeks without a sale, 26 weeks of stock); settings can come later if customers ask |
+| 2026-12-19 | CSV exports carry a UTF-8 byte-order mark for spreadsheets, prefix formula-like text with an apostrophe, and are recorded in the audit log. The ledger export stops at the newest 50,000 movements |
+| 2026-12-19 | The dashboard shows what needs someone today (running short and not covered, suggestions to decide, orders to approve or late, deliveries due) for every role |
 | 2026-12-19 | Nothing from the user's former employer is used: no code, data, customers or business rules. Methods come from public textbooks and are cited in docs/FORECASTING.md |
 
 ## Accounts needed
@@ -98,3 +102,4 @@ GitHub, Netlify, Render and Neon: all already set up for InvoiceGuard. StockPilo
 | 2026-12-19 | Milestone 5: weekly demand, moving average, exponential smoothing, Holt-Winters and Croston (SBA), rolling-origin backtests with MAE, RMSE, WAPE and bias, Auto choice, stored runs in the background, forecasts list, run results and detail chart; demo starts with a forecast; docs/FORECASTING.md | 114 back-end (including hand-worked measures and a no-leakage test), 31 front-end and 10 browser tests passed locally, including accessibility on the forecast pages in light and dark mode; chart checked by eye in both modes | The demo's generated sales make its accuracy look better than real data would |
 | 2026-12-19 | Milestone 6: replenishment settings, rules per product and warehouse (forecast or min/max, or excluded), calculation runs with every step written out, suggestions by supplier with totals, accept, change with a reason, dismiss and undo, all audited; demo gets suggestions after its forecast | 126 back-end (including hand-worked reorder figures), 35 front-end and the browser tests, including accessibility on the reorder pages in light and dark mode | Stock on order counts as zero until purchase orders arrive in milestone 7 |
 | 2026-12-19 | Milestone 7: purchase orders with drafting, approval by someone else, sending, receipts in parts that post to the ledger at the order price, closing short and cancelling with reasons; drafts from accepted suggestions; stock on order in replenishment; lead times expected against actual; print view; demo has orders at every stage including a late one | 130 back-end, 37 front-end and the browser tests, including a full order journey and accessibility on the order pages in light and dark mode | Orders are one currency (the organisation's) and one warehouse each |
+| 2026-12-19 | Milestone 8: analytics page (stock value by category and warehouse, running short with cover against lead time, excess, slow movers, deliveries due, forecast accuracy by category and against actual sales), CSV downloads with formula guard, dashboard figures for every role | 137 back-end (including hand-worked figures and the rule boundaries), 38 front-end and 12 browser tests including a real CSV download, accessibility in light and dark mode | Actual-versus-forecast accuracy appears only once sales after a forecast are imported; the demo has none yet |

@@ -79,7 +79,26 @@ Replenishment uses the latest finished forecast run. For each product in each wa
 
 The extra review period of demand means an order lasts until the review after it arrives, so the same item is not ordered again every week. Quantities for units without decimals are rounded up. A per-warehouse rule can replace this with a simple **min/max** (order up to max when position falls below min) or exclude the item. Every step is stored as text with the numbers used, so a suggestion can be checked by hand later even after the forecast changes.
 
-## 7. Limitations
+## 7. Stock health (Analytics)
+
+Worked out on request for every active product in every active warehouse that has stock, sales, a forecast or goods on order there.
+
+| Figure | Rule |
+| --- | --- |
+| Expected weekly sales | Average of the first 4 weeks of the latest finished forecast; without one, the last 13 weeks' sales ÷ 13 |
+| Days of cover | available (on hand − reserved) × 7 ÷ expected weekly sales; blank when the item isn't selling |
+| Out of stock | nothing available while it is still selling |
+| Runs out before a new order arrives | days of cover below the preferred supplier's lead time (7 days if there is no supplier) |
+| Low | days of cover below lead time + review period |
+| Covered by orders | the same, counting goods in transit and still due on open purchase orders, reaches lead time + review period |
+| Excess | stock beyond 90 days of expected sales, valued at average cost |
+| Slow mover | stock on hand and either no sale for 8 weeks, never sold (and no forecast), or more than 26 weeks of stock at the last 13 weeks' rate |
+| Stock value | on hand × weighted average cost (the product's standard cost if nothing has been received at a price) |
+| Accuracy | median tested WAPE of the latest forecast, by category; and, once later sales arrive, each earlier forecast's actual WAPE over the weeks that have happened |
+
+An item can be both excess and a slow mover; they answer different questions. CSV downloads use the same figures, and text that a spreadsheet would treat as a formula starts with an apostrophe.
+
+## 8. Limitations
 
 - **Weekly only.** Daily patterns (weekday versus weekend) are not modelled.
 - **No promotions, prices, holidays that move date, or stock-outs.** A week where the item was out of stock shows low sales, which understates demand.

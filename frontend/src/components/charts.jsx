@@ -224,7 +224,7 @@ export function GroupedColumns({ title, categories, series, format, height = 220
  * Horizontal bars for one series, such as amounts owed by age. Each bar's value sits at its
  * tip; no legend is needed for a single series.
  */
-export function HorizontalBars({ title, rows }) {
+export function HorizontalBars({ title, rows, labelWidth = '6.5rem' }) {
   const [showTable, setShowTable] = useState(false)
   const id = useId()
   const max = Math.max(0, ...rows.map((r) => r.value)) || 1
@@ -255,7 +255,8 @@ export function HorizontalBars({ title, rows }) {
           {rows.map((r) => (
             <li
               key={r.label}
-              className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3 text-sm"
+              className="grid items-center gap-3 text-sm"
+              style={{ gridTemplateColumns: `${labelWidth} minmax(0, 1fr)` }}
               title={`${r.label}: ${r.display}`}
             >
               <span className="text-ink-soft">{r.label}</span>

@@ -142,6 +142,8 @@ export function describeAuditEvent({ action, details = {} }) {
       return `cancelled purchase order ${details.number}: ${details.reason}`
     case 'purchase_order.closed':
       return `closed purchase order ${details.number} short: ${details.reason}`
+    case 'analytics.exported':
+      return `downloaded the ${String(details.kind).replaceAll('-', ' ')} list (${details.rows} rows)`
     case 'auth.signed_in':
       return 'signed in'
     case 'auth.password_reset':
